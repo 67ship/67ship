@@ -1,5 +1,7 @@
-// index.js - 67ship.com - BUILD: PARCEL v11.0 - Carrier Logos - Short Names - No Dropoff - Pickup Only
+// index.js - 67ship.com - BUILD: PARCEL v11.1 - Use /images/ folder for carrier logos
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const PORT = process.env.PORT || 3000;
 const CARRIER_API_URL = process.env.CARRIER_API_URL || '';
 const CARRIER_API_KEY = process.env.CARRIER_API_KEY || '';
@@ -72,6 +74,8 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .carrier-fedex b{color:#FF6600}
 .carrier-usps{background:#004B87;color:#fff}
 .carrier-parcel{background:#0f172a;color:#fff}
+.carrier-img{display:inline-flex;align-items:center;flex-shrink:0}
+.carrier-img img{height:30px;width:auto;max-width:84px;object-fit:contain;display:block}
 .pickup-tag{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
 .rate-left{display:flex;gap:12px;align-items:flex-start;flex:1}
 .ship-left{display:flex;gap:12px;align-items:flex-start;flex:1}
@@ -107,7 +111,7 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. Your key file you create locally should be named .env and NEVER committed to GitHub.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v11.0 - Carrier Logos</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v11.1 - Images Folder Logos</small></footer>
 <script>
 let BETA_MODE = true;
 let user = JSON.parse(localStorage.getItem('u67')||'null');
@@ -124,8 +128,8 @@ function isOwnerUser(){ return !!(user && user.isOwner); }
 function isShowingOwnerPrice(){ return isOwnerUser() && ownerView; }
 function getRetailMultiplier(){ if(user && user.isFounding) return 2.0; if(user && !user.isFounding) return 2.2; return 2.0; }
 function getTierLabel(){ if(isShowingOwnerPrice()) return 'OWNER ON - WARP COST'; if(!user) return 'GUEST - 10% Off'; if(user.isFounding) return 'FOUNDING - Locked Price'; if(user) return 'MEMBER - 31% Off'; return 'GUEST'; }
-function carrierLogo(carrier){ if(carrier==='UPS') return '<span class="carrier-logo carrier-ups">UPS</span>'; if(carrier==='FedEx') return '<span class="carrier-logo carrier-fedex">Fed<b>Ex</b></span>'; if(carrier==='USPS') return '<span class="carrier-logo carrier-usps">USPS</span>'; return '<span class="carrier-logo carrier-parcel">'+(carrier||'Parcel')+'</span>'; }
-function cleanService(raw){ let orig=(raw||''); let lower=orig.toLowerCase(); let isPickup=/pick\\s?up/.test(lower); let s=orig; s=s.replace(/[-–—]\\s*Dropoff\\s+at\\s+(【entity-UPS¦canonical_name=UPS】|【entity-FedEx¦canonical_name=FedEx】|【entity-USPS¦canonical_name=USPS】)/gi,''); s=s.replace(/[-–—]\\s*Drop\\s?off\\s+at\\s+(【entity-UPS¦canonical_name=UPS】|【entity-FedEx¦canonical_name=FedEx】|【entity-USPS¦canonical_name=USPS】)/gi,''); s=s.replace(/Dropoff\\s+at\\s+(【entity-UPS¦canonical_name=UPS】|【entity-FedEx¦canonical_name=FedEx】|【entity-USPS¦canonical_name=USPS】)/gi,''); s=s.replace(/Drop\\s?off\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Dropoff/gi,''); s=s.replace(/Dropoff/gi,''); s=s.replace(/Drop\\s?off/gi,''); s=s.replace(/[-–—]\\s*Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Pickup/gi,''); s=s.replace(/Pickup/gi,''); let carrier='Parcel'; if(/USPS/i.test(orig)) carrier='USPS'; else if(/UPS/i.test(orig)) carrier='UPS'; else if(/FedEx/i.test(orig)) carrier='FedEx'; s=s.replace(/USPS/gi,'').replace(/UPS/gi,'').replace(/FedEx/gi,'').replace(/Fed\\s*Ex/gi,''); s=s.replace(/[-–—]{2,}/g,' ').replace(/\\s{2,}/g,' ').trim(); s=s.replace(/^[-–—\\s]+/,'').replace(/[-–—\\s]+$/,'').trim(); if(!s) s='Parcel'; return {carrier:carrier, service:s, isPickup:isPickup}; }
+function carrierLogo(carrier){ let file=''; let cls='carrier-parcel'; let label=carrier||'Parcel'; if(carrier==='UPS'){ file='ups.png'; cls='carrier-ups'; } else if(carrier==='FedEx'){ file='fedex.png'; cls='carrier-fedex'; } else if(carrier==='USPS'){ file='usps.png'; cls='carrier-usps'; } else { return '<span class="carrier-logo carrier-parcel">'+label+'</span>'; } let fallback = carrier==='FedEx' ? '<span class="carrier-logo carrier-fedex" style="display:none">Fed<b>Ex</b></span>' : '<span class="carrier-logo '+cls+'" style="display:none">'+label+'</span>'; return '<span class="carrier-img"><img src="/images/'+file+'" alt="'+label+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline-flex\\'">'+fallback+'</span>'; }
+function cleanService(raw){ let orig=(raw||''); let lower=orig.toLowerCase(); let isPickup=/pick\\s?up/.test(lower); let s=orig; s=s.replace(/[-–—]\\s*Dropoff\\s+at\\s+(UPS| FedEx| USPS)/gi,''); s=s.replace(/[-–—]\\s*Drop\\s?off\\s+at\\s+(UPS| FedEx| USPS)/gi,''); s=s.replace(/Dropoff\\s+at\\s+(UPS| FedEx| USPS)/gi,''); s=s.replace(/Drop\\s?off\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Dropoff/gi,''); s=s.replace(/Dropoff/gi,''); s=s.replace(/Drop\\s?off/gi,''); s=s.replace(/[-–—]\\s*Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Pickup/gi,''); s=s.replace(/Pickup/gi,''); let carrier='Parcel'; if(/USPS/i.test(orig)) carrier='USPS'; else if(/UPS/i.test(orig)) carrier='UPS'; else if(/FedEx/i.test(orig)) carrier='FedEx'; s=s.replace(/USPS/gi,'').replace(/UPS/gi,'').replace(/FedEx/gi,'').replace(/Fed\\s*Ex/gi,''); s=s.replace(/[-–—]{2,}/g,' ').replace(/\\s{2,}/g,' ').trim(); s=s.replace(/^[-–—\\s]+/,'').replace(/[-–—\\s]+$/,'').trim(); if(!s) s='Parcel'; return {carrier:carrier, service:s, isPickup:isPickup}; }
 function updatePriceToggleUI(){let txt=document.getElementById('priceToggleText'); let btn=document.getElementById('priceToggleBtn'); if(!txt) return; if(showMember){ txt.textContent='Showing MEMBER prices — 31% off retail. Create free account to get these prices.'; if(btn) btn.textContent='Show Guest Prices Instead'; } else { txt.textContent='Showing GUEST prices — 10% off retail. Create free account to save more.'; if(btn) btn.textContent='Show Member Prices Instead'; }}
 function go(p){['home','signup','login','dash','ship','shipments','api'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); window.scrollTo(0,0); updateTop();}
 function updateBanners(){let ob=document.getElementById('ownerBanner'); let cb=document.getElementById('customerBanner'); let nb=document.getElementById('normalBanner'); if(!ob) return; if(isShowingOwnerPrice()){ ob.classList.remove('hidden'); cb.classList.add('hidden'); nb.classList.add('hidden'); } else if(isOwnerUser() && !ownerView){ ob.classList.add('hidden'); cb.classList.remove('hidden'); nb.classList.add('hidden'); } else { ob.classList.add('hidden'); cb.classList.add('hidden'); nb.classList.remove('hidden'); } updateOwnerTestBtn(); updatePriceToggleUI();}
@@ -154,9 +158,22 @@ updateTop(); renderWeight(); checkApi(); updateTierBadge(); updateBanners(); upd
 </body>
 </html>`;
 const server = http.createServer(async (req, res) => {
+  if (req.url && req.url.startsWith('/images/')) {
+    const fileName = req.url.split('/images/')[1].split('?')[0];
+    const safeName = path.basename(fileName);
+    const filePath = path.join(__dirname, 'images', safeName);
+    const ext = path.extname(safeName).toLowerCase();
+    const type = ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : ext === '.svg' ? 'image/svg+xml' : ext === '.webp' ? 'image/webp' : 'application/octet-stream';
+    fs.readFile(filePath, (err, data) => {
+      if (err) { res.writeHead(404); res.end('Not found'); return; }
+      res.writeHead(200, { 'Content-Type': type });
+      res.end(data);
+    });
+    return;
+  }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v11.0 carrier logos', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v11.1 images folder logos', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -201,7 +218,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v11.0 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v11.1 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -213,4 +230,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v11.0 BETA listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v11.1 BETA listening on ' + PORT));
