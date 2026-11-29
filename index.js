@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v10.2 - BETA Founding 2.0 / Regular 2.2 - LOGO FIX White 67 Tight
+// index.js - 67ship.com - BUILD: PARCEL v10.3 - BETA Founding 2.0 / Regular 2.2 - iPhone Vertical Fix + Verified Badge
 const http = require('http');
 const PORT = process.env.PORT || 3000;
 const CARRIER_API_URL = process.env.CARRIER_API_URL || '';
@@ -13,8 +13,8 @@ const html = `<!DOCTYPE html>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#0f172a}
 a{color:inherit}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30}
-.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:72px}
-.logo{display:flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:72px;gap:12px}
+.logo{display:flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer;flex-shrink:0}
 .logo-mark{width:52px;height:48px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;font-size:26px;letter-spacing:-1px;box-shadow:0 4px 12px rgba(249,115,22,.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(0,0,0,.20);position:relative;overflow:hidden;flex-shrink:0}
 .logo-mark::after{content:'';position:absolute;top:3px;left:5px;right:5px;height:14px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:10px 10px 20px 20px}
 .logo-mark span{position:relative;z-index:1}
@@ -22,6 +22,13 @@ header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-i
 .nav{display:flex;gap:20px;font-weight:600;color:#475569;font-size:15px}
 .btn{background:#2563eb;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
 .btn2{border:2px solid #0f172a;color:#0f172a;padding:9px 16px;border-radius:999px;font-weight:700;text-decoration:none;background:#fff;cursor:pointer}
+.btn-small{padding:8px 14px;font-size:13px}
+.user-area{display:flex;align-items:center;gap:10px}
+.user-line{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.user-name{overflow:hidden;text-overflow:ellipsis}
+.verified{width:18px;height:18px;min-width:18px;background:#0095F6;color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
+.founding-pill{background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.user-actions{display:flex;gap:8px}
 main{max-width:1100px;margin:auto;padding:0 16px}
 .hero{text-align:center;max-width:800px;margin:48px auto 0}
 .hero h1{font-size:clamp(44px,7vw,76px);line-height:.94;letter-spacing:-3px;margin:16px 0}
@@ -58,7 +65,17 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 @keyframes spin{to{transform:rotate(360deg)}}
 footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:center;font-size:14px}
 .hidden{display:none}
-@media(max-width:640px){.grid3{grid-template-columns:1fr}.nav{display:none}}
+@media(max-width:640px){
+.grid3{grid-template-columns:1fr}.nav{display:none}
+.top{height:auto;min-height:72px;padding:10px 12px;align-items:flex-start}
+.logo-mark{width:48px;height:44px;font-size:24px}
+.logo-word{font-size:27px}
+.user-area{flex-direction:column;align-items:flex-end;gap:6px}
+.user-line{max-width:180px;font-size:13px;justify-content:flex-end}
+.user-actions{gap:6px}
+.btn-small{padding:7px 12px;font-size:12px}
+.hero{margin-top:28px}
+}
 </style>
 </head>
 <body>
@@ -72,12 +89,12 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 </div>
 <div id="page-signup" class="hidden"><div class="box"><h2 style="margin:0;font-size:32px">Create free account</h2><p style="color:#475569">Join 67ship in under a minute. <b style="color:#92400e">Beta: You lock in Founding Member pricing forever.</b></p><label>Full Name</label><input id="suName" placeholder="Your name"><label>Email</label><input id="suEmail" placeholder="you@email.com"><label>Password</label><input id="suPass" type="password" placeholder="Create password"><button class="big-btn" onclick="signup()">Create Free Account →</button><p class="small">Already have an account? <a href="#" onclick="go('login');return false"><b>Log in</b></a></p><p id="suMsg" class="small"></p></div></div>
 <div id="page-login" class="hidden"><div class="box"><h2 style="margin:0;font-size:32px">Log in</h2><p style="color:#475569">Welcome back to 67ship.</p><label>Email</label><input id="liEmail" placeholder="you@email.com"><label>Password</label><input id="liPass" type="password" placeholder="Password"><button class="big-btn" onclick="login()">Log In →</button><p class="small">No account? <a href="#" onclick="go('signup');return false"><b>Create free account</b></a></p><p id="liMsg" class="small"></p></div></div>
-<div id="page-dash" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Hi, <span id="dashName">there</span> 👋 <span id="dashBadge"></span></h2><p style="color:#475569">This is your dashboard.</p><div class="grid3"><div class="card"><b>Ship a package</b><p>Start a new label.</p><button class="btn" style="margin-top:12px" onclick="go('ship')">New Shipment →</button></div><div class="card"><b>Your shipments</b><p id="shipCount">0 shipments yet</p><button class="btn2" style="margin-top:12px" onclick="go('shipments')">View All</button></div><div class="card"><b>API Test</b><p id="apiStatus">Checking server API…</p><button class="btn2" style="margin-top:12px" onclick="go('api')">Test API →</button></div></div></div></div>
+<div id="page-dash" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Hi, <span id="dashName">there</span> <span id="dashBadge"></span></h2><p style="color:#475569">This is your dashboard.</p><div class="grid3"><div class="card"><b>Ship a package</b><p>Start a new label.</p><button class="btn" style="margin-top:12px" onclick="go('ship')">New Shipment →</button></div><div class="card"><b>Your shipments</b><p id="shipCount">0 shipments yet</p><button class="btn2" style="margin-top:12px" onclick="go('shipments')">View All</button></div><div class="card"><b>API Test</b><p id="apiStatus">Checking server API…</p><button class="btn2" style="margin-top:12px" onclick="go('api')">Test API →</button></div></div></div></div>
 <div id="page-ship" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">Ship a package</h2><p style="color:#475569">Rates come from the live API via the server. <span id="rateSource" class="badge badge-off">Checking…</span> <span id="priceTierBadge" class="badge badge-gold">BETA - Founding Price</span></p><div style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b id="priceToggleText">Showing MEMBER prices — 31% off retail. Create free account to get these prices.</b><br><button class="btn2" style="margin-top:8px" onclick="togglePrice()">Show Guest Prices Instead</button></div><div class="row"><div style="flex:1"><label>Ship From ZIP</label><input id="fromZip" value="91401"></div><div style="flex:1"><label>Ship To ZIP</label><input id="toZip" value="76049"></div></div><div class="row"><div style="flex:1"><label>To Name</label><input id="toName" placeholder="Who is it going to?"></div><div style="flex:1"><label>To Address</label><input id="toAddr" placeholder="Street address"></div></div><label>Weight</label><div class="row"><input id="lbs" type="number" value="5" placeholder="lbs"><input id="oz" type="number" value="0" placeholder="oz"></div><label>Box Size (in)</label><div class="row"><input id="len" type="number" value="12"><input id="wid" type="number" value="10"><input id="hei" type="number" value="6"></div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:20px"><span class="live-dot"></span><b>Live price update when you change box size</b> — watch the price change live.<br>Billable: <b id="billable">—</b> • Dim: <span id="dim">—</span> • Starting at <b id="starting" style="font-size:22px">—</b><br><span id="liveStatus" class="small">Type a new box size to update rates instantly.</span></div><div id="rateList"></div><button class="big-btn" id="ratesBtn" onclick="showRates()">Get Live Rates →</button></div></div>
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. Your key file you create locally should be named .env and NEVER committed to 【entity-GitHub¦canonical_name=GitHub】.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v10.2 - BETA Founding 2.0 / Regular 2.2 - White 67 Tight</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v10.3 - BETA Founding 2.0 / Regular 2.2 - iPhone Vertical + Verified Badge</small></footer>
 <script>
 let BETA_MODE = true;
 let user = JSON.parse(localStorage.getItem('u67')||'null');
@@ -91,11 +108,11 @@ function getRetailMultiplier(){ if(user && user.isFounding) return 2.0; if(user 
 function getTierLabel(){ if(user && user.isFounding) return 'FOUNDING - Locked Price'; if(user) return 'MEMBER'; return 'BETA - Founding Price'; }
 function go(p){['home','signup','login','dash','ship','shipments','api'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); if(!lastRates.length) showRates();} if(p==='api')checkApi(); window.scrollTo(0,0); updateTop();}
 function updateTierBadge(){let b=document.getElementById('priceTierBadge'); if(b) b.textContent = getTierLabel();}
-function updateTop(){let b=document.getElementById('topBtns'); if(user){let tag = user.isFounding ? ' ★ Founding' : ''; b.innerHTML='<b>'+user.name+tag+'</b> <button class="btn2" onclick="go(\\'dash\\')">Dashboard</button> <button class="btn" onclick="logout()">Log Out</button>';} else {b.innerHTML='<button class="btn2" onclick="go(\\'login\\')">Log In</button> <button class="btn" onclick="go(\\'signup\\')">Sign Up Free</button>';}}
+function updateTop(){let b=document.getElementById('topBtns'); if(user){let foundingTag = user.isFounding ? '<span class="founding-pill">Founding</span>' : ''; b.innerHTML='<div class="user-area"><div class="user-line"><span class="user-name">'+user.name+'</span><span class="verified">✓</span>'+foundingTag+'</div><div class="user-actions"><button class="btn2 btn-small" onclick="go(\\'dash\\')">Dashboard</button><button class="btn btn-small" onclick="logout()">Log Out</button></div></div>';} else {b.innerHTML='<button class="btn2" onclick="go(\\'login\\')">Log In</button> <button class="btn" onclick="go(\\'signup\\')">Sign Up Free</button>';}}
 function signup(){let n=document.getElementById('suName').value.trim(),e=document.getElementById('suEmail').value.trim(),p=document.getElementById('suPass').value; if(!n||!e||!p){document.getElementById('suMsg').textContent='Please fill in all 3 fields.';return;} user={name:n,email:e,pass:p,isFounding: BETA_MODE ? true : false}; localStorage.setItem('u67',JSON.stringify(user)); go('dash');}
 function login(){let e=document.getElementById('liEmail').value.trim(),p=document.getElementById('liPass').value; if(user && user.email===e && user.pass===p){go('dash');} else if(!user){document.getElementById('liMsg').textContent='No account found. Create a free account first.';} else {document.getElementById('liMsg').textContent='Wrong email or password.';}}
 function logout(){user=null; localStorage.removeItem('u67'); go('home');}
-function renderDash(){if(!user){go('login');return;} document.getElementById('dashName').textContent=user.name.split(' ')[0]; let badge=document.getElementById('dashBadge'); if(badge){ if(user.isFounding){ badge.textContent='★ Founding Member — Locked Price'; badge.className='badge badge-gold'; } else { badge.textContent='Member'; badge.className='badge'; } } document.getElementById('shipCount').textContent=ships.length+' shipment'+(ships.length===1?'':'s'); checkApi();}
+function renderDash(){if(!user){go('login');return;} document.getElementById('dashName').textContent=user.name.split(' ')[0]; let badge=document.getElementById('dashBadge'); if(badge){ if(user.isFounding){ badge.innerHTML='<span class="verified">✓</span> <span style="font-size:14px;background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-weight:800">Founding Member — Locked Price</span>'; } else { badge.innerHTML='<span class="verified">✓</span> <span style="font-size:14px">Member</span>'; } } document.getElementById('shipCount').textContent=ships.length+' shipment'+(ships.length===1?'':'s'); checkApi();}
 async function checkApi(){try{let r=await fetch('/api/status'); let j=await r.json(); let src=document.getElementById('rateSource'); let st=document.getElementById('apiStatus'); if(j.configured){if(src){src.textContent='LIVE API CONNECTED (server)'; src.className='badge';} if(st) st.textContent='API connected on server';} else {if(src){src.textContent='NO API KEY - NO RATES WILL SHOW'; src.className='badge badge-off';} if(st) st.textContent='No API key on server yet';}}catch(e){}}
 function num(id){return parseFloat(document.getElementById(id).value)||0}
 function calcWeight(){let a=num('lbs')+num('oz')/16, d=num('len')*num('wid')*num('hei')/139, b=Math.max(a,d,0.1); return {a:a,d:d,b:b}}
@@ -116,7 +133,7 @@ updateTop(); renderWeight(); checkApi(); updateTierBadge();
 const server = http.createServer(async (req, res) => {
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v10.2 beta founding 2.0 / regular 2.2 - white 67 tight', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v10.3 beta founding 2.0 / regular 2.2 - iphone vertical + verified', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -161,7 +178,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v10.2 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v10.3 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -173,4 +190,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v10.2 BETA listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v10.3 BETA listening on ' + PORT));
