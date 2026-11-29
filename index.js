@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v11.2 - Pirate Ship Style Prices
+// index.js - 67ship.com - BUILD: PARCEL v11.4 - Larger USPS Logo
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -74,8 +74,11 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .carrier-fedex b{color:#FF6600}
 .carrier-usps{background:#004B87;color:#fff}
 .carrier-parcel{background:#0f172a;color:#fff}
-.carrier-img{display:inline-flex;align-items:center;flex-shrink:0}
-.carrier-img img{height:28px;width:auto;max-width:84px;object-fit:contain;display:block}
+.carrier-img{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:48px;min-width:70px}
+.carrier-img img{height:32px;width:auto;max-width:90px;object-fit:contain;display:block}
+.carrier-img-ups img{height:34px;max-width:90px}
+.carrier-img-fedex img{height:32px;max-width:110px}
+.carrier-img-usps img{height:48px;max-width:140px}
 .pickup-tag{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
 .rate-left{display:flex;gap:12px;align-items:flex-start;flex:1}
 .ship-left{display:flex;gap:12px;align-items:flex-start;flex:1}
@@ -134,7 +137,7 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. Your key file you create locally should be named .env and NEVER committed to GitHub.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v11.2 - Pirate Ship Style</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v11.4 - Larger USPS</small></footer>
 <script>
 let BETA_MODE = true;
 let user = JSON.parse(localStorage.getItem('u67')||'null');
@@ -153,7 +156,7 @@ function isOwnerUser(){ return !!(user && user.isOwner); }
 function isShowingOwnerPrice(){ return isOwnerUser() && ownerView; }
 function getRetailMultiplier(){ if(user && user.isFounding) return 2.0; if(user && !user.isFounding) return 2.2; return 2.0; }
 function getTierLabel(){ if(isShowingOwnerPrice()) return 'OWNER ON - WARP COST'; if(!user) return 'GUEST - 10% Off'; if(user.isFounding) return 'FOUNDING - Locked Price'; if(user) return 'MEMBER - 31% Off'; return 'GUEST'; }
-function carrierLogo(carrier){ let file=''; let cls='carrier-parcel'; let label=carrier||'Parcel'; if(carrier==='UPS'){ file='ups.png'; cls='carrier-ups'; } else if(carrier==='FedEx'){ file='fedex.png'; cls='carrier-fedex'; } else if(carrier==='USPS'){ file='usps.png'; cls='carrier-usps'; } else { return '<span class="carrier-logo carrier-parcel">'+label+'</span>'; } let fallback = carrier==='FedEx' ? '<span class="carrier-logo carrier-fedex" style="display:none">Fed<b>Ex</b></span>' : '<span class="carrier-logo '+cls+'" style="display:none">'+label+'</span>'; return '<span class="carrier-img"><img src="/images/'+file+'" alt="'+label+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline-flex\\'">'+fallback+'</span>'; }
+function carrierLogo(carrier){ let file=''; let cls='carrier-parcel'; let label=carrier||'Parcel'; if(carrier==='UPS'){ file='ups.png'; cls='carrier-ups'; } else if(carrier==='FedEx'){ file='fedex.png'; cls='carrier-fedex'; } else if(carrier==='USPS'){ file='usps.png'; cls='carrier-usps'; } else { return '<span class="carrier-logo carrier-parcel">'+label+'</span>'; } let fallback = carrier==='FedEx' ? '<span class="carrier-logo carrier-fedex" style="display:none">Fed<b>Ex</b></span>' : '<span class="carrier-logo '+cls+'" style="display:none">'+label+'</span>'; return '<span class="carrier-img carrier-img-'+carrier.toLowerCase()+'"><img src="/images/'+file+'?v=4" alt="'+label+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline-flex\\'">'+fallback+'</span>'; }
 function cleanService(raw){ let orig=(raw||''); let lower=orig.toLowerCase(); let isPickup=/pick\\s?up/.test(lower); let s=orig; s=s.replace(/[-–—]\\s*Dropoff\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Drop\\s?off\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/Dropoff\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/Drop\\s?off\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Dropoff/gi,''); s=s.replace(/Dropoff/gi,''); s=s.replace(/Drop\\s?off/gi,''); s=s.replace(/[-–—]\\s*Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/Pickup\\s+at\\s+(UPS|FedEx|USPS)/gi,''); s=s.replace(/[-–—]\\s*Pickup/gi,''); s=s.replace(/Pickup/gi,''); let carrier='Parcel'; if(/USPS/i.test(orig)) carrier='USPS'; else if(/UPS/i.test(orig)) carrier='UPS'; else if(/FedEx/i.test(orig)) carrier='FedEx'; s=s.replace(/USPS/gi,'').replace(/UPS/gi,'').replace(/FedEx/gi,'').replace(/Fed\\s*Ex/gi,''); s=s.replace(/[-–—]{2,}/g,' ').replace(/\\s{2,}/g,' ').trim(); s=s.replace(/^[-–—\\s]+/,'').replace(/[-–—\\s]+$/,'').trim(); if(!s) s='Parcel'; return {carrier:carrier, service:s, isPickup:isPickup}; }
 function displayName(r){ if(r.carrier==='USPS') return r.service; if(r.carrier==='Parcel') return r.service; return r.carrier+' '+r.service; }
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
@@ -187,7 +190,6 @@ function drawRates(warpRates){
   } else {
     rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=warpCost*mult; let raw = showMember ? retail*0.69 : retail*0.90; let floor=(warpCost+2.30)/0.971; let showPrice=Math.max(raw,floor); let savePct = Math.round((1 - showPrice/retail)*100); return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct}; });
   }
-  // BEST = best balance of price + speed, CHEAPEST = lowest price
   let cheapestIdx = rows.slice().sort((a,b)=>a.showPrice-b.showPrice)[0].idx;
   let bestScore = rows.map(r=>({idx:r.idx, score:r.showPrice + parseEtaDays(r.eta)*1.5})).sort((a,b)=>a.score-b.score)[0].idx;
   let bestIdx = bestScore;
@@ -197,7 +199,6 @@ function drawRates(warpRates){
     if(sortedByPrice.length>1) cheapestBadgeIdx = sortedByPrice[1].idx;
     else cheapestBadgeIdx = -1;
   }
-  // Apply sort / filter
   let view = rows.slice();
   if(sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
   else if(sortMode==='best') view.sort((a,b)=> (a.showPrice + parseEtaDays(a.eta)*1.5) - (b.showPrice + parseEtaDays(b.eta)*1.5));
@@ -205,7 +206,6 @@ function drawRates(warpRates){
   else if(sortMode==='ups') view = view.filter(r=>r.carrier==='UPS');
   else if(sortMode==='fedex') view = view.filter(r=>r.carrier==='FedEx');
   if(sortMode==='best' || sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
-  // Starting price = cheapest in view
   let startingRow = view.slice().sort((a,b)=>a.showPrice-b.showPrice)[0];
   document.getElementById('starting').textContent = startingRow ? '$'+startingRow.showPrice.toFixed(2) : '—';
   let sortHtml = '<div class="ps-sort"><b>Choose a Service</b></div><div class="ps-sort"><b>Sort by:</b> <button onclick="setSort(\\'best\\')" class="'+(sortMode==='best'?'active':'')+'">Best</button><span>|</span> <button onclick="setSort(\\'cheapest\\')" class="'+(sortMode==='cheapest'?'active':'')+'">Cheapest</button><span>|</span> <button onclick="setSort(\\'usps\\')" class="'+(sortMode==='usps'?'active':'')+'">USPS</button><span>|</span> <button onclick="setSort(\\'ups\\')" class="'+(sortMode==='ups'?'active':'')+'">UPS</button><span>|</span> <button onclick="setSort(\\'fedex\\')" class="'+(sortMode==='fedex'?'active':'')+'">FedEx</button></div>';
@@ -217,13 +217,11 @@ function drawRates(warpRates){
     if(isBest) badge = '<span class="ps-badge best">BEST</span>';
     else if(isCheapest) badge = '<span class="ps-badge cheapest">CHEAPEST</span>';
     let name = displayName(r);
-    // Add ® like Pirate Ship for UPS services
     if(r.carrier==='UPS' && !name.includes('®')) name = name + '®';
     let saveLine = isShowingOwnerPrice() ? 'Owner ON — WARP Cost Only • No markup' : 'Save '+r.savePct+'% • Deepest discount available';
     let retailLine = isShowingOwnerPrice() ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
-    // First card selected by default like Pirate Ship
     if(i===0 && selectedIdx===0) isSel=' selected';
     return '<div class="ps-card'+isSel+'" onclick="selectRate('+r.idx+','+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/'/g,'')+'\\','+(r.isPickup?'true':'false')+')"><div class="ps-top">'+carrierLogo(r.carrier)+'<b>'+name+'</b>'+pickup+'</div><div class="ps-meta">'+badge+'<a href="#" onclick="event.stopPropagation();return false">$100 carrier liability</a> • '+formatEta(r.eta)+'</div><div class="ps-save">'+saveLine+'</div>'+retailLine+'<div class="ps-price">$'+r.showPrice.toFixed(2)+'</div><div class="ps-buy"><button class="btn" onclick="event.stopPropagation();buyLabel('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/'/g,'')+'\\','+(r.isPickup?'true':'false')+')">Buy Label →</button></div></div>';
   }).join('');
@@ -255,7 +253,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v11.2 pirate ship style', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v11.4 larger USPS', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -300,7 +298,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v11.2 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v11.4 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -312,4 +310,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v11.2 BETA listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v11.4 BETA listening on ' + PORT));
