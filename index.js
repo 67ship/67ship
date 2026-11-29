@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: apikey-only v3
+// index.js - 67ship.com - BUILD: PARCEL v4 - FedEx Parcel via freight-quote
 const http = require('http');
 const PORT = process.env.PORT || 3000;
 const CARRIER_API_URL = process.env.CARRIER_API_URL || '';
@@ -68,7 +68,7 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. Your key file you create locally should be named .env and NEVER committed to GitHub.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: apikey-only v3</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> — Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v4 - FedEx Parcel</small></footer>
 <script>
 let user = JSON.parse(localStorage.getItem('u67')||'null');
 let ships = JSON.parse(localStorage.getItem('s67')||'[]');
@@ -95,7 +95,7 @@ updateTop(); render(); checkApi();
 const server = http.createServer(async (req, res) => {
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'apikey-only v3', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v4', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -108,15 +108,18 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       try {
+        // PARCEL - WARP docs: POST /freights/freight-quote with shipmentType PARCEL, items (not listItems)
         const incoming = JSON.parse(body || '{}');
         const warpBody = JSON.stringify({
+          shipmentType: 'PARCEL',
           pickupDate: new Date().toISOString().slice(0,10),
           pickupInfo: { zipcode: String(incoming.from_zip || '') },
           deliveryInfo: { zipcode: String(incoming.to_zip || '') },
-          listItems: [{
-            height: Number(incoming.height || 6),
+          items: [{
+            name: 'Box A',
             length: Number(incoming.length || 10),
             width: Number(incoming.width || 8),
+            height: Number(incoming.height || 6),
             sizeUnit: 'IN',
             totalWeight: Number(incoming.weight_lbs || 2),
             weightUnit: 'lbs',
@@ -129,19 +132,16 @@ const server = http.createServer(async (req, res) => {
         try { parsed = JSON.parse(txt); } catch(e) {}
         let options = parsed.options || parsed.quotes || [];
         let rates = options.map(o => ({
-          carrier: o.carrierName || o.carrierCode || 'Carrier',
-          service: o.serviceLevel || o.shipmentType || 'Standard',
-          price: Number(o.rate || o.price?.amount || 0),
-          eta: o.transitTime ? o.transitTime + ' days' : ''
+          carrier: 'FedEx',
+          service: o.serviceLevel || o.name || 'Parcel',
+          price: Number(o.rate || 0),
+          eta: o.estimatedDeliveryDate ? 'Arrives ' + String(o.estimatedDeliveryDate).slice(0,10) : ''
         }));
-        if (!rates.length && parsed.price) {
-          rates = [{ carrier: 'WARP', service: parsed.shipmentType || 'Freight Quote', price: Number(parsed.price.amount || parsed.price || 0), eta: '' }];
-        }
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'apikey-only v3' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v4' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
