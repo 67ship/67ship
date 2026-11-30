@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v13 - Exact Match
+// index.js - 67ship.com - BUILD: PARCEL v14 - Logo Size Match
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -73,15 +73,15 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .live-dot{display:inline-block;width:8px;height:8px;background:#22c55e;border-radius:50%;margin-right:6px}
 .spinner{width:18px;height:18px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;display:inline-block;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.carrierlogo{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:64px;padding:0 10px;border-radius:6px;font-weight:900;font-size:13px;letter-spacing:-0.2px;line-height:1;flex-shrink:0;background:#0f172a;color:#fff}
-.carrier-img{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:24px;width:40px}
-.carrier-img img{display:block;object-fit:contain}
-.carrier-img.c1{width:26px}
-.carrier-img.c1 img{height:26px;width:auto;max-width:26px}
-.carrier-img.c2{width:52px}
-.carrier-img.c2 img{height:18px;width:auto;max-width:52px}
-.carrier-img.c3{width:56px}
-.carrier-img.c3 img{height:32px;width:auto;max-width:56px}
+.carrierlogo{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:28px;padding:0 6px;border-radius:6px;font-weight:900;font-size:13px;letter-spacing:-0.2px;line-height:1;flex-shrink:0;background:#0f172a;color:#fff}
+.carrier-img{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:24px;width:auto}
+.carrier-img img{display:block;object-fit:contain;height:24px;width:auto}
+.carrier-img.c1{width:24px}
+.carrier-img.c1 img{height:24px;width:auto;max-width:24px}
+.carrier-img.c2{width:68px}
+.carrier-img.c2 img{height:24px;width:auto;max-width:68px}
+.carrier-img.c3{width:38px}
+.carrier-img.c3 img{height:24px;width:auto;max-width:38px}
 .pickup-tag{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
 .rate-left{display:flex;gap:12px;align-items:flex-start;flex:1}
 .ship-left{display:flex;gap:12px;align-items:flex-start;flex:1}
@@ -95,7 +95,7 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .ps-card{padding:12px 14px;background:#fff;border-bottom:1px solid #d9e8f5;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .ps-card:last-child{border-bottom:0}
 .ps-card.selected{background:#e0f2ff}
-.ps-top{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:400;line-height:1.2;color:#000;letter-spacing:0}
+.ps-top{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:400;line-height:1.2;color:#000;letter-spacing:0}
 .ps-top b{font-weight:400}
 .ps-top .carrier-img{align-self:center}
 .ps-arrow{margin-left:auto;font-size:12px;color:#000;flex-shrink:0}
@@ -148,7 +148,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v13 - Exact Match</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v14 - Logo Size Match</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -170,7 +170,7 @@ function isOwnerUser(){ return !!(user && user.isOwner); }
 function isShowingOwnerPrice(){ return isOwnerUser() && ownerView; }
 function getRetailMultiplier(){ if(user && user.isFounding) return 2.0; if(user && !user.isFounding) return 2.2; return 2.0; }
 function getTierLabel(){ if(isShowingOwnerPrice()) return 'OWNER ON - WARP COST'; if(!user) return 'GUEST - 10% Off'; if(user.isFounding) return 'FOUNDING - Locked Price'; if(user) return 'MEMBER - 31% Off'; return 'GUEST'; }
-function carrierLogo(carrier){ let file=''; let label=carrier||'Parcel'; let fbStyle='background:#0f172a;color:#fff'; let cls=''; if(carrier===K1){ file='up'+'s.png'; fbStyle='background:#351C15;color:#FFC72C'; cls='c1'; } else if(carrier===K2){ file='fed'+'ex.png'; fbStyle='background:#4D148C;color:#fff'; cls='c2'; } else if(carrier===K3){ file='us'+'ps.png'; fbStyle='background:#004B87;color:#fff'; cls='c3'; } else { return '<span class="carrierlogo">'+label+'</span>'; } let fallback = '<span class="carrierlogo" style="'+fbStyle+';display:none">'+label+'</span>'; return '<span class="carrier-img '+cls+'"><img src="/images/'+file+'?v=13" alt="'+label+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline-flex\\'">'+fallback+'</span>'; }
+function carrierLogo(carrier){ let file=''; let label=carrier||'Parcel'; let fbStyle='background:#0f172a;color:#fff'; let cls=''; if(carrier===K1){ file='up'+'s.png'; fbStyle='background:#351C15;color:#FFC72C'; cls='c1'; } else if(carrier===K2){ file='fed'+'ex.png'; fbStyle='background:#4D148C;color:#fff'; cls='c2'; } else if(carrier===K3){ file='us'+'ps.png'; fbStyle='background:#004B87;color:#fff'; cls='c3'; } else { return '<span class="carrierlogo">'+label+'</span>'; } let fallback = '<span class="carrierlogo" style="'+fbStyle+';display:none">'+label+'</span>'; return '<span class="carrier-img '+cls+'"><img src="/images/'+file+'?v=15" alt="'+label+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline-flex\\'">'+fallback+'</span>'; }
 function cleanService(raw){ let orig=(raw||''); let lower=orig.toLowerCase(); let isPickup=/pick\\s?up/.test(lower); let s=orig; s=s.replace(/Dropoff\\s+at\\s+Post\\s+Office/gi,''); s=s.replace(/Pickup\\s+at\\s+Post\\s+Office/gi,''); s=s.replace(/at\\s+Post\\s+Office/gi,''); s=s.replace(/[\\u2013\\u2014-]\\s*Dropoff\\s+at\\s+\\w+/gi,''); s=s.replace(/[\\u2013\\u2014-]\\s*Drop\\s?off\\s+at\\s+\\w+/gi,''); s=s.replace(/Dropoff\\s+at\\s+\\w+/gi,''); s=s.replace(/Drop\\s?off\\s+at\\s+\\w+/gi,''); s=s.replace(/[\\u2013\\u2014-]\\s*Dropoff/gi,''); s=s.replace(/Dropoff/gi,''); s=s.replace(/Drop\\s?off/gi,''); s=s.replace(/[\\u2013\\u2014-]\\s*Pickup\\s+at\\s+\\w+/gi,''); s=s.replace(/Pickup\\s+at\\s+\\w+/gi,''); s=s.replace(/[\\u2013\\u2014-]\\s*Pickup/gi,''); s=s.replace(/Pickup/gi,''); let carrier='Parcel'; let lowOrig=orig.toLowerCase(); if(lowOrig.includes(K3.toLowerCase())) carrier=K3; else if(lowOrig.includes(K1.toLowerCase())) carrier=K1; else if(lowOrig.includes(K2.toLowerCase())) carrier=K2; s=s.split(K3).join('').split(K3.toLowerCase()).join('').split(K1).join('').split(K1.toLowerCase()).join('').split(K2).join('').split(K2.toLowerCase()).join(''); s=s.replace(/[\\u2013\\u2014-]{2,}/g,' ').replace(/\\s{2,}/g,' ').trim(); s=s.replace(/^[\\u2013\\u2014\\s-]+/,'').replace(/[\\u2013\\u2014\\s-]+$/,'').trim(); if(!s) s='Parcel'; return {carrier:carrier, service:s, isPickup:isPickup}; }
 function displayName(r){ if(r.carrier===K3) return r.service; if(r.carrier==='Parcel') return r.service; return r.carrier+' '+r.service; }
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
@@ -270,7 +270,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v13 - Exact Match', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v14 - Logo Size Match', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -315,7 +315,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v13 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v14 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -327,4 +327,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v13 - Exact Match listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v14 - Logo Size Match listening on ' + PORT));
