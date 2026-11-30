@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v19.4 - Pills Above Logo + Logo 2x + Header v19 + Google Receiving Only + Session Token
+// index.js - 67ship.com - BUILD: PARCEL v19.5 - Header 1.5x Logo + Fonts + Pills Above Logo + Google Receiving Only + Session Token
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -20,27 +20,30 @@ a{color:inherit}
 .lang-btn{border:1.5px solid #0f172a;background:#fff;padding:4px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;color:#0f172a}
 .lang-btn.active{background:#0f172a;color:#fff}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(226,232,240,.6)}
-.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:144px;gap:12px}
-.logo{display:flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;flex-shrink:0}
-.logo-mark{width:104px;height:96px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:28px;font-weight:900;font-size:52px;letter-spacing:-2px;box-shadow:0 8px 24px rgba(249,115,22,.35),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 8px rgba(0,0,0,.15);text-shadow:0 2px 4px rgba(0,0,0,.20);position:relative;overflow:hidden;flex-shrink:0}
-.logo-mark::after{content:'';position:absolute;top:6px;left:10px;right:10px;height:28px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:20px 20px 40px 40px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:108px;gap:18px}
+.logo{display:flex;align-items:center;gap:3px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.logo-mark{width:78px;height:72px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:21px;font-weight:900;font-size:39px;letter-spacing:-1.5px;box-shadow:0 6px 18px rgba(249,115,22,.35),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.15);text-shadow:0 1.5px 3px rgba(0,0,0,.20);position:relative;overflow:hidden;flex-shrink:0}
+.logo-mark::after{content:'';position:absolute;top:5px;left:8px;right:8px;height:21px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:15px 15px 30px 30px}
 .logo-mark span{position:relative;z-index:1}
-.logo-word{font-weight:900;font-size:60px;color:#2563eb;letter-spacing:1px;line-height:1;margin-left:-2px}.logo-word small{font-size:26px;color:#64748b;letter-spacing:0;font-weight:700}
-.nav{display:flex;gap:20px;font-weight:600;color:#475569;font-size:15px}
+.logo-word{font-weight:900;font-size:45px;color:#2563eb;letter-spacing:0.75px;line-height:1;margin-left:-1.5px}.logo-word small{font-size:20px;color:#64748b;letter-spacing:0;font-weight:700}
+.nav{display:flex;gap:30px;font-weight:600;color:#475569;font-size:22.5px}
 .btn{background:#2563eb;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;border:0;cursor:pointer;transition:background .15s,box-shadow .15s;box-shadow:0 2px 8px rgba(37,99,235,.25)}
 .btn:hover{background:#1d4ed8}
 .btn2{border:2px solid #0f172a;color:#0f172a;padding:9px 16px;border-radius:999px;font-weight:700;text-decoration:none;background:#fff;cursor:pointer;transition:background .15s}
 .btn2:hover{background:#f8fafc}
 .btn-small{padding:8px 14px;font-size:13px}
-.user-area{display:flex;align-items:center;gap:10px}
-.user-line{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.top .btn{font-size:24px;padding:15px 27px}
+.top .btn2{font-size:24px;padding:13px 24px}
+.top .btn-small{padding:12px 21px;font-size:19.5px}
+.user-area{display:flex;align-items:center;gap:15px}
+.user-line{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}
 .user-name{overflow:hidden;text-overflow:ellipsis}
-.verified{width:18px;height:18px;min-width:18px;background:#0095F6;color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;line-height:1}
-.founding-pill{background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
-.owner-toggle{border:1.5px solid #0f172a;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1}
+.verified{width:27px;height:27px;min-width:27px;background:#0095F6;color:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;line-height:1}
+.founding-pill{background:#fef3c7;color:#92400e;padding:5px 12px;border-radius:999px;font-size:17px;font-weight:800;white-space:nowrap}
+.owner-toggle{border:1.5px solid #0f172a;border-radius:999px;padding:5px 12px;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap;line-height:1}
 .owner-toggle.on{background:#0f172a;color:#fff}
 .owner-toggle.off{background:#fff;color:#0f172a}
-.user-actions{display:flex;gap:8px}
+.user-actions{display:flex;gap:12px}
 main{max-width:1100px;margin:auto;padding:0 16px}
 .hero{text-align:center;max-width:800px;margin:48px auto 0}
 .hero h1{font-size:clamp(44px,7vw,76px);line-height:.94;letter-spacing:-3px;margin:16px 0}
@@ -134,15 +137,16 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 @media(max-width:640px){
 header{position:relative}
 .grid3{grid-template-columns:1fr}.nav{display:none}
-.top{height:auto;min-height:144px;padding:10px 12px;align-items:flex-start}
-.logo-mark{width:96px;height:88px;font-size:48px}
-.logo-word{font-size:54px;letter-spacing:1px;margin-left:-2px}
-.user-area{flex-direction:column;align-items:flex-end;gap:6px}
-.user-line{max-width:220px;font-size:13px;justify-content:flex-end}
-.user-actions{gap:6px}
-.btn-small{padding:7px 12px;font-size:12px}
+.top{height:auto;min-height:108px;padding:15px 18px;align-items:flex-start}
+.logo-mark{width:72px;height:66px;font-size:36px}
+.logo-word{font-size:41px;letter-spacing:0.75px;margin-left:-1.5px}
+.user-area{flex-direction:column;align-items:flex-end;gap:9px}
+.user-line{max-width:330px;font-size:20px;justify-content:flex-end}
+.user-actions{gap:9px}
+.btn-small{padding:11px 18px;font-size:18px}
+.top .btn-small{padding:11px 18px;font-size:18px}
 .hero{margin-top:28px}
-.owner-toggle{font-size:11px;padding:3px 8px}
+.owner-toggle{font-size:17px;padding:5px 12px}
 .ship-box{padding:0}
 .ps-top{font-size:21px}
 .ps-price{font-size:40px}
@@ -170,7 +174,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.4 - Pills Above Logo + Logo 2x + Header v19 + Google Receiving Only + Session Token</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.5 - Header 1.5x Logo + Fonts + Pills Above Logo + Google Receiving Only + Session Token</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -383,12 +387,12 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.4 - Pills Above Logo + Logo 2x + Header v19 + Google Receiving Only + Session Token' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.5 - Header 1.5x Logo + Fonts + Pills Above Logo + Google Receiving Only + Session Token' }));
     return;
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.4 - Pills Above Logo + Logo 2x + Header v19 + Google Receiving Only + Session Token', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.5 - Header 1.5x Logo + Fonts + Pills Above Logo + Google Receiving Only + Session Token', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in 【entity-Google Cloud¦canonical_name=Google Cloud】.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -433,7 +437,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.4 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.5 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -445,4 +449,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v19.4 - Pills Above Logo + Logo 2x + Header v19 + Google Receiving Only + Session Token listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v19.5 - Header 1.5x Logo + Fonts + Pills Above Logo + Google Receiving Only + Session Token listening on ' + PORT));
