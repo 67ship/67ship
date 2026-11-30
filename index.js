@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v19.2 - Header Back to v19 + Google Receiving Only + Session Token
+// index.js - 67ship.com - BUILD: PARCEL v19.3 - No Language Label, Pills Far Left + Header v19 + Google Receiving Only + Session Token
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -15,8 +15,8 @@ const html = `<!DOCTYPE html>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#0f172a}
 a{color:inherit}
-.lang-bar{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:6px 16px}
-.lang-inner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#334155}
+.lang-bar{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:6px 8px}
+.lang-inner{max-width:none;margin:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:#334155}
 .lang-btn{border:1.5px solid #0f172a;background:#fff;padding:4px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;color:#0f172a}
 .lang-btn.active{background:#0f172a;color:#fff}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(226,232,240,.6)}
@@ -153,7 +153,7 @@ header{position:relative}
 </style>
 </head>
 <body>
-<div class="lang-bar"><div class="lang-inner"><span data-i18n="lang_label">Language / Idioma:</span><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
+<div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
 <div class="launch-banner"><span data-i18n="beta_banner">BETA - Founding Members Lock In Lower Pricing Forever</span> • <span data-i18n="beta_banner2">Create Free Account = 31% Off Retail</span></div>
 <header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><nav class="nav"><a href="#" onclick="go('home');return false" style="text-decoration:none" data-i18n="nav_home">Home</a><a href="#" onclick="go('ship');return false" style="text-decoration:none" data-i18n="nav_ship">Ship</a><a href="#" onclick="go('api');return false" style="text-decoration:none" data-i18n="nav_api">API Test</a></nav><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn" onclick="go('signup')" data-i18n="signup_btn">Sign Up Free</button></span></div></header>
 <main>
@@ -170,7 +170,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.2 - Header Back to v19 + Google Receiving Only + Session Token</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.3 - No Language Label, Pills Far Left + Header v19 + Google Receiving Only + Session Token</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -383,12 +383,12 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.2 - Header Back to v19 + Google Receiving Only + Session Token' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.3 - No Language Label, Pills Far Left + Header v19 + Google Receiving Only + Session Token' }));
     return;
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.2 - Header Back to v19 + Google Receiving Only + Session Token', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.3 - No Language Label, Pills Far Left + Header v19 + Google Receiving Only + Session Token', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -433,7 +433,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.2 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.3 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -445,4 +445,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v19.2 - Header Back to v19 + Google Receiving Only + Session Token listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v19.3 - No Language Label, Pills Far Left + Header v19 + Google Receiving Only + Session Token listening on ' + PORT));
