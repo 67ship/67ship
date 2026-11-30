@@ -1,4 +1,5 @@
-// index.js - 67ship.com - v20
+// index.js - 67ship.com - v20.1
+// Same simple v20 + PNG logo 67app.png
 // Google one way - receiving only + session token
 // Sender = plain typing, no popup, no Google cost
 // Receiving = popup only, session token, one Place Details per pick
@@ -21,10 +22,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111}
 .owner{border:1px solid #111;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:#111}
 .owner.on{background:#111;color:#fff}
 .header{display:flex;align-items:center;gap:10px;padding:14px}
-.logo{display:flex;align-items:center}
-.box67{background:#ff7a00;color:#0b3cff;font-weight:900;font-size:34px;line-height:1;padding:8px 10px;border-radius:14px;letter-spacing:-1px}
-.ship{color:#0b3cff;font-weight:900;font-size:34px;letter-spacing:0.5px;margin-left:2px}
-.check{color:#0b5cff;font-size:22px;margin-left:6px}
+.logoimg{height:48px;width:auto;display:block}
 .hero{padding:0 14px 10px}
 .hero h1{margin:6px 0 2px;font-size:26px}
 .hero p{margin:0;color:#444;font-size:14px}
@@ -75,7 +73,7 @@ input,select{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;fon
 <div id="ownerBtn" class="owner" onclick="toggleOwner()">Owner</div>
 </div>
 <div class="header">
-<div class="logo"><div class="box67">67</div><div class="ship">ship</div><div class="check">\u2713</div></div>
+<img src="images/67app.png" class="logoimg" alt="67ship">
 </div>
 <div class="wrap">
 <div class="hero">
@@ -294,7 +292,7 @@ var list = [
 {carrier:'USPS', name:'Priority', logo:'images/usps.png', pickup:false, ins:'Included'},
 {carrier:'UPS', name:'Ground Saver', logo:'images/ups.png', pickup:false, ins:'$50 included'},
 {carrier:'UPS', name:'Ground', logo:'images/ups.png', pickup:false, ins:'Included'},
-{carrier:'【entity-FedEx¦canonical_name=FedEx】', name:'Home Delivery', logo:'images/【entity-fedex¦canonical_name=FedEx】.png', pickup:false, ins:'Included'},
+{carrier:'FedEx', name:'Home Delivery', logo:'images/【entity-fedex¦canonical_name=FedEx】.png', pickup:false, ins:'Included'},
 {carrier:'【entity-FedEx¦canonical_name=FedEx】', name:'Ground', logo:'images/【entity-fedex¦canonical_name=FedEx】.png', pickup:false, ins:'Included'}
 ];
 currentRates = [];
@@ -340,7 +338,6 @@ function buyLabel(){
 alert('Test mode. Label would be bought for ' + selectedService.name + ' - $' + selectedService.price.toFixed(2));
 closeCheckout();
 }
-// GOOGLE - RECEIVING ONLY + SESSION TOKEN
 var recvSession = null;
 var recvTimer = null;
 function newToken(){
