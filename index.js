@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v14 - Logo Size Match
+// index.js - 67ship.com - BUILD: PARCEL v15 - Checkout
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -62,6 +62,7 @@ textarea{height:120px;padding:12px 14px;font-family:monospace;font-size:13px}
 .row{display:flex;gap:10px}
 .big-btn{width:100%;height:56px;border:0;border-radius:16px;background:#2563eb;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:20px;box-shadow:0 4px 14px rgba(37,99,235,.3)}
 .big-btn:hover{background:#1d4ed8}
+.big-btn:disabled{opacity:.6;cursor:wait}
 .small{color:#64748b;font-size:14px;text-align:center;margin-top:14px}
 .rate{border:2px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .rate.pop{border-color:#2563eb;background:#eff6ff}
@@ -110,6 +111,10 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .ps-price{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1.1;margin-top:2px;color:#000}
 .ps-buy-small{margin-top:10px}
 .ps-buy-link{background:none;border:0;color:#2563eb;font-size:15px;font-weight:700;cursor:pointer;padding:0}
+.co-summary{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin:16px 0;line-height:1.6}
+.co-summary b{font-size:18px}
+.co-total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #cbd5e1;margin-top:12px;padding-top:12px;font-size:18px;font-weight:800}
+.secure-line{display:flex;align-items:center;justify-content:center;gap:6px;color:#64748b;font-size:13px;font-weight:600;margin-top:10px}
 footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:center;font-size:14px}
 .hidden{display:none}
 @media(max-width:640px){
@@ -145,10 +150,11 @@ header{position:relative}
 <div id="page-login" class="hidden"><div class="box"><h2 style="margin:0;font-size:32px">Log in</h2><p style="color:#475569">Welcome back to 67ship.</p><label>Email</label><input id="liEmail" placeholder="you@email.com"><label>Password</label><input id="liPass" type="password" placeholder="Password"><button class="big-btn" onclick="login()">Log In →</button><p class="small">No account? <a href="#" onclick="go('signup');return false"><b>Create free account</b></a></p><p id="liMsg" class="small"></p></div></div>
 <div id="page-dash" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Hi, <span id="dashName">there</span> <span id="dashBadge"></span></h2><p style="color:#475569">This is your dashboard.</p><div class="grid3"><div class="card"><b>Ship a package</b><p>Start a new label.</p><button class="btn" style="margin-top:12px" onclick="go('ship')">New Shipment →</button></div><div class="card"><b>Your shipments</b><p id="shipCount">0 shipments yet</p><button class="btn2" style="margin-top:12px" onclick="go('shipments')">View All</button></div><div class="card"><b>API Test</b><p id="apiStatus">Checking server API…</p><button class="btn2" style="margin-top:12px" onclick="go('api')">Test API →</button></div></div></div></div>
 <div id="page-ship" class="hidden"><div class="box ship-box" style="max-width:720px"><h2 style="margin:0;font-size:32px">Ship a package</h2><p style="color:#475569">Rates come from the live API via the server. <span id="rateSource" class="badge badge-off">Checking…</span> <span id="priceTierBadge" class="badge badge-gold">BETA - Founding Price</span></p><div id="ownerTestWrap" class="hidden" style="background:#fff;border:2px solid #0f172a;border-radius:16px;padding:10px;margin:16px 0;text-align:center"><button id="ownerTestBtn" onclick="toggleOwnerView()" style="height:36px;padding:0 14px;border-radius:999px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;cursor:pointer;border:1.5px solid #0f172a">Owner</button><div class="small" style="margin-top:6px;font-size:12px">Black = ON • White = OFF</div></div><div id="ownerBanner" class="hidden" style="background:#0f172a;color:#fff;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner ON - WARP Cost Only</b></div><div id="customerBanner" class="hidden" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner OFF - Customer Prices</b></div><div id="normalBanner" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b id="priceToggleText">Showing GUEST prices - 10% off retail.</b><br><button id="priceToggleBtn" class="btn2" style="margin-top:8px" onclick="togglePrice()">Show Member Prices Instead</button></div><div class="row"><div style="flex:1"><label>Ship From ZIP</label><input id="fromZip" value="91401"></div><div style="flex:1"><label>Ship To ZIP</label><input id="toZip" value="76049"></div></div><div class="row"><div style="flex:1"><label>To Name</label><input id="toName" placeholder="Who is it going to?"></div><div style="flex:1"><label>To Address</label><input id="toAddr" placeholder="Street address"></div></div><label>Weight</label><div class="row"><input id="lbs" type="number" value="5" placeholder="lbs"><input id="oz" type="number" value="0" placeholder="oz"></div><label>Box Size (in)</label><div class="row"><input id="len" type="number" value="12"><input id="wid" type="number" value="10"><input id="hei" type="number" value="6"></div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:20px"><span class="live-dot"></span><b>Live price update when you change box size</b> - watch the price change live.<br>Billable: <b id="billable">-</b> • Dim: <span id="dim">-</span> • Starting at <b id="starting" style="font-size:22px">-</b><br><span id="liveStatus" class="small">Type a new box size to update rates instantly.</span></div><div id="rateList"></div><button class="big-btn" id="ratesBtn" onclick="showRates()">Get Live Rates →</button></div></div>
+<div id="page-checkout" class="hidden"><div class="box" style="max-width:520px"><h2 style="margin:0;font-size:32px">Checkout</h2><p style="color:#475569;margin:8px 0 0">Enter your card to buy this label.</p><div id="coSummary" class="co-summary"></div><label>Cardholder Name</label><input id="coCardName" placeholder="Name on card" autocomplete="cc-name"><label>Card Number</label><input id="coCardNum" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number" oninput="formatCard(this)"><div class="row"><div style="flex:1"><label>Expiry</label><input id="coExp" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp" oninput="formatExp(this)"></div><div style="flex:1"><label>CVC</label><input id="coCvc" placeholder="123" inputmode="numeric" autocomplete="cc-csc" oninput="formatCvc(this)"></div></div><label>Billing ZIP</label><input id="coZip" placeholder="91401" inputmode="numeric" autocomplete="postal-code"><button class="big-btn" id="payBtn" onclick="processPayment()">Pay →</button><div class="secure-line">🔒 Secure checkout • Card info is not saved on this device</div><p id="coMsg" class="small" style="color:#991b1b"></p><p class="small">Test mode - use test card 4242 4242 4242 4242, any future date, any CVC. No real card is charged in this version.</p><button class="btn2" style="width:100%;margin-top:12px" onclick="go('ship')">← Back to Rates</button></div></div>
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v14 - Logo Size Match</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v15 - Checkout</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -166,6 +172,7 @@ let lastRates = [];
 let lastKey = '';
 let sortMode = 'best';
 let selectedIdx = 0;
+let pendingOrder = null;
 function isOwnerUser(){ return !!(user && user.isOwner); }
 function isShowingOwnerPrice(){ return isOwnerUser() && ownerView; }
 function getRetailMultiplier(){ if(user && user.isFounding) return 2.0; if(user && !user.isFounding) return 2.2; return 2.0; }
@@ -176,7 +183,7 @@ function displayName(r){ if(r.carrier===K3) return r.service; if(r.carrier==='Pa
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
 function formatEta(eta){ if(!eta) return 'Estimated delivery -'; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; return 'Estimated delivery <b>'+days[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' by 6:00 PM</b> if shipped on '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); } return 'Estimated delivery <b>'+eta+'</b>'; }
 function updatePriceToggleUI(){let txt=document.getElementById('priceToggleText'); let btn=document.getElementById('priceToggleBtn'); if(!txt) return; if(showMember){ txt.textContent='Showing MEMBER prices - 31% off retail. Create free account to get these prices.'; if(btn) btn.textContent='Show Guest Prices Instead'; } else { txt.textContent='Showing GUEST prices - 10% off retail. Create free account to save more.'; if(btn) btn.textContent='Show Member Prices Instead'; }}
-function go(p){['home','signup','login','dash','ship','shipments','api'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); window.scrollTo(0,0); updateTop();}
+function go(p){['home','signup','login','dash','ship','shipments','api','checkout'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); window.scrollTo(0,0); updateTop();}
 function updateBanners(){let ob=document.getElementById('ownerBanner'); let cb=document.getElementById('customerBanner'); let nb=document.getElementById('normalBanner'); if(!ob) return; if(isShowingOwnerPrice()){ ob.classList.remove('hidden'); cb.classList.add('hidden'); nb.classList.add('hidden'); } else if(isOwnerUser() && !ownerView){ ob.classList.add('hidden'); cb.classList.remove('hidden'); nb.classList.add('hidden'); } else { ob.classList.add('hidden'); cb.classList.add('hidden'); nb.classList.remove('hidden'); } updateOwnerTestBtn(); updatePriceToggleUI();}
 function updateOwnerTestBtn(){let wrap=document.getElementById('ownerTestWrap'); let shipBtn=document.getElementById('ownerTestBtn'); if(isOwnerUser()){ if(wrap) wrap.classList.remove('hidden'); if(shipBtn){ shipBtn.textContent = 'Owner'; shipBtn.style.background = ownerView ? '#0f172a' : '#fff'; shipBtn.style.color = ownerView ? '#fff' : '#0f172a'; } } else { if(wrap) wrap.classList.add('hidden'); }}
 function toggleOwnerView(){ if(!isOwnerUser()) return; ownerView = !ownerView; updateBanners(); updateTierBadge(); updateTop(); if(lastRates.length) drawRates(lastRates); else { let shipPage=document.getElementById('page-ship'); if(shipPage && !shipPage.classList.contains('hidden')) showRates(); } }
@@ -239,14 +246,60 @@ function drawRates(warpRates){
     if(i===0 && selectedIdx===0) isSel=' selected';
     let isSelected = isSel.includes('selected');
     let arrow = isSelected ? '<span class="ps-arrow">▲</span>' : '';
-    let buySmall = isSelected ? '<div class="ps-buy-small"><button class="ps-buy-link" onclick="event.stopPropagation();buyLabel('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')">Buy Label →</button></div>' : '';
+    let buySmall = isSelected ? '<div class="ps-buy-small"><button class="ps-buy-link" onclick="event.stopPropagation();openCheckout('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')">Buy Label →</button></div>' : '';
     return '<div class="ps-card'+isSel+'" onclick="selectRate('+r.idx+','+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')"><div class="ps-top">'+carrierLogo(r.carrier)+'<b>'+name+'</b>'+pickup+arrow+'</div><div class="ps-meta">'+badge+'<a href="#" onclick="event.stopPropagation();return false">$100 carrier liability</a> • '+formatEta(r.eta)+'</div><div class="ps-save">'+saveLine+'</div>'+retailLine+'<div class="ps-price">$'+r.showPrice.toFixed(2)+'</div>'+buySmall+'</div>';
   }).join('');
   list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
 async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let key=document.getElementById('fromZip').value+'-'+document.getElementById('toZip').value+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST'); if(lastRates.length && lastKey===key){drawRates(lastRates); if(st) st.textContent='Cached - instant'; return;} if(st) st.textContent='Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>Checking live carriers…</p>'; if(btn) btn.textContent='Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:document.getElementById('fromZip').value,to_zip:document.getElementById('toZip').value,weight_lbs:s.b,length:num('len'),width:num('wid'),height:num('hei')})}); let data=await res.json(); if(btn) btn.textContent='Get Live Rates →'; if(data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>No live rates - API not connected.</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">No demo prices shown. Only live API prices will appear here.</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent='Live rates updated in '+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent='Get Live Rates →'; if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>Could not get live rates.</b><p>'+e.message+'</p><p>No demo prices shown.</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='Error getting live rates.';}}
 function scheduleLiveUpdate(){renderWeight(); let st=document.getElementById('liveStatus'); if(st) st.textContent='Typing… updating live rates in a moment…'; if(liveTimer) clearTimeout(liveTimer); liveTimer=setTimeout(()=>{showRates();}, 800);}
-function buyLabel(price,carrier,service,isPickup){let to=document.getElementById('toName').value||'Package'; ships.unshift({to:to,carrier:carrier||'Parcel',service:service||'Parcel',isPickup:!!isPickup,price:price,date:new Date().toLocaleDateString()}); localStorage.setItem('s67',JSON.stringify(ships)); alert('Label - '+carrier+' '+service+' - $'+Number(price).toFixed(2)+' for '+to); go('shipments');}
+function formatCard(el){ let v=el.value.replace(/\\D/g,'').slice(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
+function formatExp(el){ let v=el.value.replace(/\\D/g,'').slice(0,4); if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }
+function formatCvc(el){ el.value=el.value.replace(/\\D/g,'').slice(0,4); }
+function openCheckout(price,carrier,service,isPickup){
+  let s=calcWeight();
+  pendingOrder={price:Number(price),carrier:carrier||'Parcel',service:service||'Parcel',isPickup:!!isPickup,to:document.getElementById('toName').value||'Package',fromZip:document.getElementById('fromZip').value,toZip:document.getElementById('toZip').value,weight:s.b,len:num('len'),wid:num('wid'),hei:num('hei'),date:new Date().toLocaleDateString()};
+  let name = pendingOrder.carrier===K3 ? pendingOrder.service : pendingOrder.carrier+' '+pendingOrder.service;
+  let sum=document.getElementById('coSummary');
+  if(sum) sum.innerHTML='<div style="display:flex;gap:10px;align-items:center">'+carrierLogo(pendingOrder.carrier)+'<b>'+name+'</b></div><div style="color:#475569;margin-top:8px">'+pendingOrder.fromZip+' → '+pendingOrder.toZip+' • '+pendingOrder.weight.toFixed(2)+' lb • '+pendingOrder.len+'x'+pendingOrder.wid+'x'+pendingOrder.hei+' in • To: '+pendingOrder.to+'</div><div class="co-total"><span>Total</span><span>$'+pendingOrder.price.toFixed(2)+'</span></div>';
+  let btn=document.getElementById('payBtn');
+  if(btn){ btn.disabled=false; btn.textContent='Pay $'+pendingOrder.price.toFixed(2)+' →'; }
+  let msg=document.getElementById('coMsg');
+  if(msg) msg.textContent='';
+  go('checkout');
+}
+function processPayment(){
+  let msg=document.getElementById('coMsg');
+  let name=document.getElementById('coCardName').value.trim();
+  let numVal=document.getElementById('coCardNum').value.replace(/\\D/g,'');
+  let exp=document.getElementById('coExp').value.trim();
+  let cvc=document.getElementById('coCvc').value.trim();
+  let zip=document.getElementById('coZip').value.trim();
+  if(!pendingOrder){ if(msg) msg.textContent='No order selected. Go back and pick a rate again.'; return; }
+  if(!name){ if(msg) msg.textContent='Please enter the name on the card.'; return; }
+  if(numVal.length<15){ if(msg) msg.textContent='Please enter a valid 16 digit card number.'; return; }
+  if(!/^\\d{2}\\/\\d{2}$/.test(exp)){ if(msg) msg.textContent='Please enter expiry as MM/YY.'; return; }
+  let mm=parseInt(exp.slice(0,2),10);
+  if(mm<1||mm>12){ if(msg) msg.textContent='Expiry month must be 01 to 12.'; return; }
+  if(cvc.length<3){ if(msg) msg.textContent='Please enter the 3 digit CVC.'; return; }
+  if(zip.length<5){ if(msg) msg.textContent='Please enter billing ZIP.'; return; }
+  let btn=document.getElementById('payBtn');
+  if(btn){ btn.disabled=true; btn.textContent='Processing…'; }
+  if(msg) msg.textContent='';
+  setTimeout(()=>{
+    ships.unshift(pendingOrder);
+    localStorage.setItem('s67',JSON.stringify(ships));
+    document.getElementById('coCardName').value='';
+    document.getElementById('coCardNum').value='';
+    document.getElementById('coExp').value='';
+    document.getElementById('coCvc').value='';
+    document.getElementById('coZip').value='';
+    pendingOrder=null;
+    if(btn){ btn.disabled=false; btn.textContent='Pay →'; }
+    go('shipments');
+  }, 1200);
+}
+function buyLabel(price,carrier,service,isPickup){ openCheckout(price,carrier,service,isPickup); }
 function renderShips(){let el=document.getElementById('shipList'); if(!ships.length){el.innerHTML='<div class="card">No shipments yet.</div>'; return;} el.innerHTML=ships.map(s=>{ let c; if(s.carrier){ c={carrier:s.carrier, service:s.service||'Parcel', isPickup:!!s.isPickup}; } else { c=cleanService(s.service||s.to||''); } let name = c.carrier===K3 ? c.service : c.carrier+' '+c.service; return '<div class="ship-row"><div class="ship-left">'+carrierLogo(c.carrier)+'<div><b>'+(s.to||'Package')+'</b><div style="color:#475569">'+name+(c.isPickup?' <span class="pickup-tag">Pickup</span>':'')+' • '+s.date+'</div></div></div><b>$'+Number(s.price).toFixed(2)+'</b></div>';}).join('');}
 async function testApi(){let out=document.getElementById('apiOut'); out.textContent='Asking server…'; try{let r=await fetch('/api/status'); let j=await r.json(); out.textContent=JSON.stringify(j,null,2);}catch(e){out.textContent='ERROR: '+e.message;}}
 ['fromZip','toZip','lbs','oz','len','wid','hei'].forEach(id=>{let el=document.getElementById(id); if(el){el.addEventListener('input',scheduleLiveUpdate); el.addEventListener('change',scheduleLiveUpdate);}});
@@ -270,7 +323,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v14 - Logo Size Match', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v15 - Checkout', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -315,7 +368,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v14 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v15 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -327,4 +380,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v14 - Logo Size Match listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v15 - Checkout listening on ' + PORT));
