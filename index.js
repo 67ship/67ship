@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v12 - 10 out of 10
+// index.js - 67ship.com - BUILD: PARCEL v13 - Exact Match
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -54,6 +54,7 @@ main{max-width:1100px;margin:auto;padding:0 16px}
 .card p{color:#475569;line-height:1.6;margin:8px 0 0}
 .dark{background:#0f172a;color:#fff;border-radius:24px;padding:36px 24px;text-align:center}
 .box{max-width:640px;margin:40px auto;border:2px solid #0f172a;border-radius:24px;padding:28px;box-shadow:0 12px 40px rgba(15,23,42,.08);background:#fff}
+.ship-box{border:0;padding:0;box-shadow:none;background:transparent;border-radius:0;max-width:720px}
 label{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#334155;margin:16px 0 8px}
 input,select,textarea{width:100%;height:48px;border:2px solid #0f172a;border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;background:#fff}
 input:focus,select:focus,textarea:focus{border-color:#2563eb;outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
@@ -73,44 +74,46 @@ pre{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:16px;overflow:au
 .spinner{width:18px;height:18px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;display:inline-block;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .carrierlogo{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:64px;padding:0 10px;border-radius:6px;font-weight:900;font-size:13px;letter-spacing:-0.2px;line-height:1;flex-shrink:0;background:#0f172a;color:#fff}
-.carrier-img{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:28px;width:40px}
+.carrier-img{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;height:24px;width:40px}
 .carrier-img img{display:block;object-fit:contain}
-.carrier-img.c1{width:28px}
-.carrier-img.c1 img{height:28px;width:auto;max-width:28px}
-.carrier-img.c2{width:58px}
-.carrier-img.c2 img{height:20px;width:auto;max-width:58px}
-.carrier-img.c3{width:48px}
-.carrier-img.c3 img{height:26px;width:auto;max-width:48px}
+.carrier-img.c1{width:26px}
+.carrier-img.c1 img{height:26px;width:auto;max-width:26px}
+.carrier-img.c2{width:52px}
+.carrier-img.c2 img{height:18px;width:auto;max-width:52px}
+.carrier-img.c3{width:56px}
+.carrier-img.c3 img{height:32px;width:auto;max-width:56px}
 .pickup-tag{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
 .rate-left{display:flex;gap:12px;align-items:flex-start;flex:1}
 .ship-left{display:flex;gap:12px;align-items:flex-start;flex:1}
-.ps-wrap{border:2px solid #2aa5ff;border-radius:8px;overflow:hidden;margin-top:16px;box-shadow:0 4px 20px rgba(42,165,255,.12)}
-.ps-sort{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px;font-weight:400;margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ps-choose{font-size:22px;font-weight:700;color:#000;margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.ps-wrap{border:2px solid #2aa5ff;border-radius:4px;overflow:hidden;margin-top:12px}
+.ps-sort{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap;font-size:16px;font-weight:400;margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:auto}
 .ps-sort b{font-weight:700;color:#000}
-.ps-sort button{background:none;border:0;color:#1a8cff;font-weight:400;cursor:pointer;font-size:17px;padding:0;text-decoration:underline}
+.ps-sort button{background:none;border:0;color:#1a8cff;font-weight:400;cursor:pointer;font-size:16px;padding:0;text-decoration:underline;white-space:nowrap}
 .ps-sort button.active{color:#1a8cff;text-decoration:underline}
 .ps-sort span{color:#000;font-weight:400}
-.ps-card{padding:18px 16px;background:#fff;border-bottom:1px solid #d9e8f5;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background .15s}
+.ps-card{padding:12px 14px;background:#fff;border-bottom:1px solid #d9e8f5;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .ps-card:last-child{border-bottom:0}
-.ps-card:hover{background:#f8fbff}
-.ps-card.selected{background:#e0f2ff;box-shadow:inset 0 0 0 2px #2aa5ff}
-.ps-top{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:400;line-height:1.2;color:#000;letter-spacing:-0.2px}
+.ps-card.selected{background:#e0f2ff}
+.ps-top{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:400;line-height:1.2;color:#000;letter-spacing:0}
 .ps-top b{font-weight:400}
 .ps-top .carrier-img{align-self:center}
-.ps-meta{margin-top:10px;font-size:17px;line-height:1.5;color:#8a8a8a}
-.ps-meta a{color:#1a8cff;text-decoration:none}
+.ps-arrow{margin-left:auto;font-size:12px;color:#000;flex-shrink:0}
+.ps-meta{margin-top:8px;font-size:16px;line-height:1.45;color:#8a8a8a}
+.ps-meta a{color:#1a8cff;text-decoration:none;font-size:16px}
 .ps-meta b{color:#000;font-weight:700}
-.ps-badge{display:inline-block;padding:6px 9px;font-size:13px;font-weight:800;letter-spacing:.02em;color:#fff;margin-right:8px;vertical-align:middle;border-radius:3px}
+.ps-badge{display:inline-block;padding:4px 7px;font-size:13px;font-weight:800;letter-spacing:.02em;color:#fff;margin-right:8px;vertical-align:middle;border-radius:2px;line-height:1.2}
 .ps-badge.best{background:#16a34a}
 .ps-badge.cheapest{background:#000}
-.ps-save{margin-top:20px;color:#8a8a8a;font-size:16px}
-.ps-retail{margin-top:12px;color:#8a8a8a;font-size:16px;text-decoration:line-through}
-.ps-price{font-size:46px;font-weight:900;letter-spacing:-1.5px;line-height:1;margin-top:4px;color:#000}
-.ps-buy{margin-top:12px}
-.ps-buy .btn{padding:10px 20px;font-size:15px}
+.ps-save{margin-top:26px;color:#8a8a8a;font-size:15px;line-height:1.4}
+.ps-retail{margin-top:10px;color:#8a8a8a;font-size:15px;text-decoration:line-through;line-height:1.4}
+.ps-price{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1.1;margin-top:2px;color:#000}
+.ps-buy-small{margin-top:10px}
+.ps-buy-link{background:none;border:0;color:#2563eb;font-size:15px;font-weight:700;cursor:pointer;padding:0}
 footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:center;font-size:14px}
 .hidden{display:none}
 @media(max-width:640px){
+header{position:relative}
 .grid3{grid-template-columns:1fr}.nav{display:none}
 .top{height:auto;min-height:72px;padding:10px 12px;align-items:flex-start}
 .logo-mark{width:48px;height:44px;font-size:24px}
@@ -121,9 +124,11 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 .btn-small{padding:7px 12px;font-size:12px}
 .hero{margin-top:28px}
 .owner-toggle{font-size:11px;padding:3px 8px}
-.ps-top{font-size:22px}
-.ps-price{font-size:42px}
-.ps-card{padding:16px 14px}
+.ship-box{padding:0}
+.ps-top{font-size:21px}
+.ps-price{font-size:40px}
+.ps-card{padding:12px 14px}
+.ps-sort{font-size:16px}
 }
 </style>
 </head>
@@ -139,11 +144,11 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 <div id="page-signup" class="hidden"><div class="box"><h2 style="margin:0;font-size:32px">Create free account</h2><p style="color:#475569">Join 67ship in under a minute. <b style="color:#92400e">Beta: You lock in Founding Member pricing forever.</b></p><label>Full Name</label><input id="suName" placeholder="Your name"><label>Email</label><input id="suEmail" placeholder="you@email.com"><label>Password</label><input id="suPass" type="password" placeholder="Create password"><button class="big-btn" onclick="signup()">Create Free Account →</button><p class="small">Already have an account? <a href="#" onclick="go('login');return false"><b>Log in</b></a></p><p id="suMsg" class="small"></p></div></div>
 <div id="page-login" class="hidden"><div class="box"><h2 style="margin:0;font-size:32px">Log in</h2><p style="color:#475569">Welcome back to 67ship.</p><label>Email</label><input id="liEmail" placeholder="you@email.com"><label>Password</label><input id="liPass" type="password" placeholder="Password"><button class="big-btn" onclick="login()">Log In →</button><p class="small">No account? <a href="#" onclick="go('signup');return false"><b>Create free account</b></a></p><p id="liMsg" class="small"></p></div></div>
 <div id="page-dash" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Hi, <span id="dashName">there</span> <span id="dashBadge"></span></h2><p style="color:#475569">This is your dashboard.</p><div class="grid3"><div class="card"><b>Ship a package</b><p>Start a new label.</p><button class="btn" style="margin-top:12px" onclick="go('ship')">New Shipment →</button></div><div class="card"><b>Your shipments</b><p id="shipCount">0 shipments yet</p><button class="btn2" style="margin-top:12px" onclick="go('shipments')">View All</button></div><div class="card"><b>API Test</b><p id="apiStatus">Checking server API…</p><button class="btn2" style="margin-top:12px" onclick="go('api')">Test API →</button></div></div></div></div>
-<div id="page-ship" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">Ship a package</h2><p style="color:#475569">Rates come from the live API via the server. <span id="rateSource" class="badge badge-off">Checking…</span> <span id="priceTierBadge" class="badge badge-gold">BETA - Founding Price</span></p><div id="ownerTestWrap" class="hidden" style="background:#fff;border:2px solid #0f172a;border-radius:16px;padding:10px;margin:16px 0;text-align:center"><button id="ownerTestBtn" onclick="toggleOwnerView()" style="height:36px;padding:0 14px;border-radius:999px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;cursor:pointer;border:1.5px solid #0f172a">Owner</button><div class="small" style="margin-top:6px;font-size:12px">Black = ON • White = OFF</div></div><div id="ownerBanner" class="hidden" style="background:#0f172a;color:#fff;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner ON - WARP Cost Only</b></div><div id="customerBanner" class="hidden" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner OFF - Customer Prices</b></div><div id="normalBanner" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b id="priceToggleText">Showing GUEST prices - 10% off retail.</b><br><button id="priceToggleBtn" class="btn2" style="margin-top:8px" onclick="togglePrice()">Show Member Prices Instead</button></div><div class="row"><div style="flex:1"><label>Ship From ZIP</label><input id="fromZip" value="91401"></div><div style="flex:1"><label>Ship To ZIP</label><input id="toZip" value="76049"></div></div><div class="row"><div style="flex:1"><label>To Name</label><input id="toName" placeholder="Who is it going to?"></div><div style="flex:1"><label>To Address</label><input id="toAddr" placeholder="Street address"></div></div><label>Weight</label><div class="row"><input id="lbs" type="number" value="5" placeholder="lbs"><input id="oz" type="number" value="0" placeholder="oz"></div><label>Box Size (in)</label><div class="row"><input id="len" type="number" value="12"><input id="wid" type="number" value="10"><input id="hei" type="number" value="6"></div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:20px"><span class="live-dot"></span><b>Live price update when you change box size</b> - watch the price change live.<br>Billable: <b id="billable">-</b> • Dim: <span id="dim">-</span> • Starting at <b id="starting" style="font-size:22px">-</b><br><span id="liveStatus" class="small">Type a new box size to update rates instantly.</span></div><div id="rateList"></div><button class="big-btn" id="ratesBtn" onclick="showRates()">Get Live Rates →</button></div></div>
+<div id="page-ship" class="hidden"><div class="box ship-box" style="max-width:720px"><h2 style="margin:0;font-size:32px">Ship a package</h2><p style="color:#475569">Rates come from the live API via the server. <span id="rateSource" class="badge badge-off">Checking…</span> <span id="priceTierBadge" class="badge badge-gold">BETA - Founding Price</span></p><div id="ownerTestWrap" class="hidden" style="background:#fff;border:2px solid #0f172a;border-radius:16px;padding:10px;margin:16px 0;text-align:center"><button id="ownerTestBtn" onclick="toggleOwnerView()" style="height:36px;padding:0 14px;border-radius:999px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;cursor:pointer;border:1.5px solid #0f172a">Owner</button><div class="small" style="margin-top:6px;font-size:12px">Black = ON • White = OFF</div></div><div id="ownerBanner" class="hidden" style="background:#0f172a;color:#fff;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner ON - WARP Cost Only</b></div><div id="customerBanner" class="hidden" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b>Owner OFF - Customer Prices</b></div><div id="normalBanner" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b id="priceToggleText">Showing GUEST prices - 10% off retail.</b><br><button id="priceToggleBtn" class="btn2" style="margin-top:8px" onclick="togglePrice()">Show Member Prices Instead</button></div><div class="row"><div style="flex:1"><label>Ship From ZIP</label><input id="fromZip" value="91401"></div><div style="flex:1"><label>Ship To ZIP</label><input id="toZip" value="76049"></div></div><div class="row"><div style="flex:1"><label>To Name</label><input id="toName" placeholder="Who is it going to?"></div><div style="flex:1"><label>To Address</label><input id="toAddr" placeholder="Street address"></div></div><label>Weight</label><div class="row"><input id="lbs" type="number" value="5" placeholder="lbs"><input id="oz" type="number" value="0" placeholder="oz"></div><label>Box Size (in)</label><div class="row"><input id="len" type="number" value="12"><input id="wid" type="number" value="10"><input id="hei" type="number" value="6"></div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:20px"><span class="live-dot"></span><b>Live price update when you change box size</b> - watch the price change live.<br>Billable: <b id="billable">-</b> • Dim: <span id="dim">-</span> • Starting at <b id="starting" style="font-size:22px">-</b><br><span id="liveStatus" class="small">Type a new box size to update rates instantly.</span></div><div id="rateList"></div><button class="big-btn" id="ratesBtn" onclick="showRates()">Get Live Rates →</button></div></div>
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0">Your shipments</h2><p style="color:#475569">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px">API Test</h2><p style="color:#475569">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v12 - 10 out of 10</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - Cheap shipping, without the hassle.<br>Simple, transparent 67ship rates. <a href="#" onclick="go('api');return false">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v13 - Exact Match</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -217,7 +222,7 @@ function drawRates(warpRates){
   if(sortMode==='best' || sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
   let startingRow = view.slice().sort((a,b)=>a.showPrice-b.showPrice)[0];
   document.getElementById('starting').textContent = startingRow ? '$'+startingRow.showPrice.toFixed(2) : '-';
-  let sortHtml = '<div class="ps-sort"><b>Choose a Service</b></div><div class="ps-sort"><b>Sort by:</b> <button onclick="setSort(\\'best\\')" class="'+(sortMode==='best'?'active':'')+'">Best</button><span>|</span> <button onclick="setSort(\\'cheapest\\')" class="'+(sortMode==='cheapest'?'active':'')+'">Cheapest</button><span>|</span> <button onclick="setSort(\\'c3\\')" class="'+(sortMode==='c3'?'active':'')+'">'+K3+'</button><span>|</span> <button onclick="setSort(\\'c1\\')" class="'+(sortMode==='c1'?'active':'')+'">'+K1+'</button><span>|</span> <button onclick="setSort(\\'c2\\')" class="'+(sortMode==='c2'?'active':'')+'">'+K2+'</button></div>';
+  let sortHtml = '<div class="ps-choose">Choose a Service</div><div class="ps-sort"><b>Sort by:</b> <button onclick="setSort(\\'best\\')" class="'+(sortMode==='best'?'active':'')+'">Best</button><span>|</span> <button onclick="setSort(\\'cheapest\\')" class="'+(sortMode==='cheapest'?'active':'')+'">Cheapest</button><span>|</span> <button onclick="setSort(\\'c3\\')" class="'+(sortMode==='c3'?'active':'')+'">'+K3+'</button><span>|</span> <button onclick="setSort(\\'c1\\')" class="'+(sortMode==='c1'?'active':'')+'">'+K1+'</button><span>|</span> <button onclick="setSort(\\'c2\\')" class="'+(sortMode==='c2'?'active':'')+'">'+K2+'</button></div>';
   if(!view.length){ let emptyLabel = sortMode==='c1'?K1:sortMode==='c2'?K2:sortMode==='c3'?K3:sortMode.toUpperCase(); list.innerHTML = sortHtml + '<p class="small">No '+emptyLabel+' rates for this size.</p>'; return; }
   let cards = view.map((r,i)=>{
     let isBest = r.idx===bestIdx;
@@ -232,9 +237,12 @@ function drawRates(warpRates){
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
     if(i===0 && selectedIdx===0) isSel=' selected';
-    return '<div class="ps-card'+isSel+'" onclick="selectRate('+r.idx+','+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')"><div class="ps-top">'+carrierLogo(r.carrier)+'<b>'+name+'</b>'+pickup+'</div><div class="ps-meta">'+badge+'<a href="#" onclick="event.stopPropagation();return false">$100 carrier liability</a> • '+formatEta(r.eta)+'</div><div class="ps-save">'+saveLine+'</div>'+retailLine+'<div class="ps-price">$'+r.showPrice.toFixed(2)+'</div><div class="ps-buy"><button class="btn" onclick="event.stopPropagation();buyLabel('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')">Buy Label →</button></div></div>';
+    let isSelected = isSel.includes('selected');
+    let arrow = isSelected ? '<span class="ps-arrow">▲</span>' : '';
+    let buySmall = isSelected ? '<div class="ps-buy-small"><button class="ps-buy-link" onclick="event.stopPropagation();buyLabel('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')">Buy Label →</button></div>' : '';
+    return '<div class="ps-card'+isSel+'" onclick="selectRate('+r.idx+','+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')"><div class="ps-top">'+carrierLogo(r.carrier)+'<b>'+name+'</b>'+pickup+arrow+'</div><div class="ps-meta">'+badge+'<a href="#" onclick="event.stopPropagation();return false">$100 carrier liability</a> • '+formatEta(r.eta)+'</div><div class="ps-save">'+saveLine+'</div>'+retailLine+'<div class="ps-price">$'+r.showPrice.toFixed(2)+'</div>'+buySmall+'</div>';
   }).join('');
-  list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div><p class="small">Click a card to select it.</p>';
+  list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
 async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let key=document.getElementById('fromZip').value+'-'+document.getElementById('toZip').value+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST'); if(lastRates.length && lastKey===key){drawRates(lastRates); if(st) st.textContent='Cached - instant'; return;} if(st) st.textContent='Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>Checking live carriers…</p>'; if(btn) btn.textContent='Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:document.getElementById('fromZip').value,to_zip:document.getElementById('toZip').value,weight_lbs:s.b,length:num('len'),width:num('wid'),height:num('hei')})}); let data=await res.json(); if(btn) btn.textContent='Get Live Rates →'; if(data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>No live rates - API not connected.</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">No demo prices shown. Only live API prices will appear here.</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent='Live rates updated in '+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent='Get Live Rates →'; if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>Could not get live rates.</b><p>'+e.message+'</p><p>No demo prices shown.</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent='Error getting live rates.';}}
 function scheduleLiveUpdate(){renderWeight(); let st=document.getElementById('liveStatus'); if(st) st.textContent='Typing… updating live rates in a moment…'; if(liveTimer) clearTimeout(liveTimer); liveTimer=setTimeout(()=>{showRates();}, 800);}
@@ -262,7 +270,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v12 - 10 out of 10', note: 'Key is on server only, never sent to browser' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v13 - Exact Match', note: 'Key is on server only, never sent to browser' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -307,7 +315,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v12 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v13 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -319,4 +327,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v12 - 10 out of 10 listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v13 - Exact Match listening on ' + PORT));
