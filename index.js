@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + List Never Closes + Auto-Pick Top + ZIP+4
+// index.js - 67ship.com - BUILD: PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + Tab/Enter Keeps Typed + No Auto-Pick + 1 Token + ZIP+4
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -170,7 +170,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + List Never Closes + Auto-Pick Top + ZIP+4</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + Tab/Enter Keeps Typed + No Auto-Pick + 1 Token + ZIP+4</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -388,12 +388,12 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.7.4 - Click Fix: 1-Token Receiver: Token After Street Name + List Never Closes + Auto-Pick Top + ZIP+4' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + Tab/Enter Keeps Typed + No Auto-Pick + 1 Token + ZIP+4' }));
     return;
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.7.4 - Click Fix: 1-Token Receiver: Token After Street Name + List Never Closes + Auto-Pick Top + ZIP+4', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver: Token After Street Name + Tab/Enter Keeps Typed + No Auto-Pick + 1 Token + ZIP+4', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -438,7 +438,7 @@ const server = http.createServer(async (req, res) => {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, raw: parsed }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.7.4 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.7.4.1 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -450,4 +450,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v19.7.4 - Click Fix: 1-Token Receiver listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v19.7.4.1 - Click Fix: 1-Token Receiver listening on ' + PORT));
