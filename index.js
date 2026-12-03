@@ -253,7 +253,7 @@ function drawRates(warpRates){
   if(isShowingOwnerPrice()){
     rows=warpRates.map((r,idx)=>({idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:Number(r.price||0), retail:Number(r.price||0), showPrice:Number(r.price||0), savePct:0}));
   } else {
-    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=warpCost*mult; let raw = showMember ? retail*0.69 : retail*0.90; let floor=(warpCost+2.30)/0.971; let showPrice=Math.max(raw,floor); let savePct = Math.round((1 - showPrice/retail)*100); return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct}; });
+    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let raw = retail ? (showMember ? retail*0.69 : retail*0.90) : (warpCost+2.30)/0.971; let floor=(warpCost+2.30)/0.971; let showPrice=Math.max(raw,floor); let savePct = Math.round((1 - showPrice/retail)*100); return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct}; });
   }
   let cheapestIdx = rows.slice().sort((a,b)=>a.showPrice-b.showPrice)[0].idx;
   let bestScore = rows.map(r=>({idx:r.idx, score:r.showPrice + parseEtaDays(r.eta)*1.5})).sort((a,b)=>a.score-b.score)[0].idx;
@@ -284,7 +284,7 @@ function drawRates(warpRates){
     let name = displayName(r);
     if(r.carrier===K1 && !name.includes('®')) name = name + '®';
     let saveLine = isShowingOwnerPrice() ? t('owner_only') : t('save_line')+' '+r.savePct+'% • '+t('deepest');
-    let retailLine = isShowingOwnerPrice() ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
+    let retailLine = (isShowingOwnerPrice() || !r.retail) ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
     if(i===0 && selectedIdx===0) isSel=' selected';
@@ -432,6 +432,7 @@ const server = http.createServer(async (req, res) => {
           carrier: 'Parcel',
           service: o.serviceLevel || o.name || 'Parcel',
           price: Number(o.rate || 0),
+          retail: Number(o.retailRate || o.retail || o.listPrice || o.publishedRate || o.retail_price || 0),
           eta: o.estimatedDeliveryDate ? 'Arrives ' + String(o.estimatedDeliveryDate).slice(0,10) : ''
         }));
         res.writeHead(200, { 'Content-Type': 'application/json' });
