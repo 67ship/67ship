@@ -1,11 +1,10 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.5 - USPS Retail + EasyPost Retail - No Fake Retail
+// index.js - 67ship.com - BUILD: PARCEL v20.6 - NO EasyPost - USPS Retail Direct Only
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const PORT = process.env.PORT || 3000;
 const CARRIER_API_URL = process.env.CARRIER_API_URL || '';
 const CARRIER_API_KEY = process.env.CARRIER_API_KEY || '';
-const EASYPOST_API_KEY = process.env.EASYPOST_API_KEY || '';
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
 const USPS_CLIENT_ID = process.env.USPS_CLIENT_ID || '';
 const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
@@ -415,7 +414,7 @@ function drawRates(warpRates){
     else if(isCheapest) badge = '<span class="ps-badge cheapest">CHEAPEST</span>';
     let name = displayName(r);
     if(r.carrier===K1 && !name.includes('®')) name = name + '®';
-    let saveLine = isShowingOwnerPrice() ? t('owner_only') : (r.hasRetail ? t('save_line')+' '+r.savePct+'% • '+t('deepest') : 'Best deal price - no retail from EasyPost for this service');
+    let saveLine = isShowingOwnerPrice() ? t('owner_only') : (r.hasRetail ? t('save_line')+' '+r.savePct+'% • '+t('deepest') : 'Best deal price - retail coming soon from direct carrier API');
     let retailLine = (isShowingOwnerPrice() || !r.hasRetail) ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
@@ -512,32 +511,6 @@ function carrierFromText(s){
   if(l.includes('fedex') || l.includes('federal express')) return 'FedEx';
   return 'Parcel';
 }
-async function getEasyPostRetail(incoming){
-  if(!EASYPOST_API_KEY) return { list: [], error: 'no_easypost_key' };
-  try{
-    let weightOz = Math.max(1, Math.round(Number(incoming.weight_lbs||2)*16));
-    let epBody = {
-      shipment: {
-        to_address: { zip: String(incoming.to_zip||''), city: String(incoming.to_city||''), state: String(incoming.to_state||''), country: 'US' },
-        from_address: { zip: String(incoming.from_zip||''), city: String(incoming.from_city||''), state: String(incoming.from_state||''), country: 'US' },
-        parcel: { length: Number(incoming.length||10), width: Number(incoming.width||8), height: Number(incoming.height||6), weight: weightOz }
-      }
-    };
-    let auth = Buffer.from(EASYPOST_API_KEY + ':').toString('base64');
-    let r = await fetch('https://api.easypost.com/v2/shipments', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Basic '+auth }, body: JSON.stringify(epBody) });
-    let txt = await r.text();
-    let data = {};
-    try{ data = JSON.parse(txt); }catch(e){}
-    let rates = data.rates || [];
-    let list = rates.map(x=>{
-      let retail = Number(x.retail_rate || 0);
-      let discounted = Number(x.rate || 0);
-      return { carrier: carrierFromText(x.carrier || ''), service: x.service || '', retail: retail, discounted: discounted, hasRetail: retail>0, eta: x.delivery_date || x.estimated_delivery_date || '', rawService: x.service || '' };
-    }).filter(x=>x.retail>0 || x.discounted>0);
-    return { list: list, count: list.length, status: r.status };
-  }catch(e){ return { list:[], error: e.message }; }
-}
-
 async function getUSPSRetail(incoming){
   if(!USPS_CLIENT_ID || !USPS_CLIENT_SECRET) return { list:[], error:'no_usps_keys' };
   try{
@@ -551,14 +524,11 @@ async function getUSPSRetail(incoming){
       _uspsTokenExp = now + ((Number(tj.expires_in||28800)-300)*1000);
     }
     let pr = await fetch('https://apis.usps.com/prices/v3/total-rates/search', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_uspsToken }, body: JSON.stringify({ originZIPCode: String(incoming.from_zip||''), destinationZIPCode: String(incoming.to_zip||''), weight: Number(incoming.weight_lbs||2), length: Number(incoming.length||10), width: Number(incoming.width||8), height: Number(incoming.height||6), mailClasses: ['USPS_GROUND_ADVANTAGE','PRIORITY_MAIL','PRIORITY_MAIL_EXPRESS'], priceType:'RETAIL' }) });
-    let ptxt = await pr.text();
     let pdata = {};
-    try{ pdata = JSON.parse(ptxt); }catch(e){}
-    let opts = pdata.rateOptions || [];
+    try{ pdata = JSON.parse(await pr.text()); }catch(e){}
     let list = [];
-    for(let o of opts){
+    for(let o of (pdata.rateOptions||[])){
       for(let rr of (o.rates||[])){
-        // USPS returns RETAIL only here because we asked priceType RETAIL
         list.push({ carrier:'USPS', service: rr.mailClass || '', retail: Number(rr.price||0), hasRetail: Number(rr.price||0)>0, productName: rr.productName||'', description: rr.description||'', rawService: rr.mailClass||'' });
       }
     }
@@ -568,31 +538,15 @@ async function getUSPSRetail(incoming){
 function findUSPSRetailFor(warpService, uspsList){
   if(!uspsList || !uspsList.length) return 0;
   let ws = normStr(warpService);
-  // Map WARP / generic service names to USPS mailClass
   let want = '';
   if(ws.includes('groundadvantage')) want='USPS_GROUND_ADVANTAGE';
   else if(ws.includes('priorityexpress') || ws.includes('express')) want='PRIORITY_MAIL_EXPRESS';
   else if(ws.includes('priority')) want='PRIORITY_MAIL';
   else if(ws.includes('ground')) want='USPS_GROUND_ADVANTAGE';
+  else if(ws.includes('parcelselect')) want='PARCEL_SELECT';
   if(!want) return 0;
   let m = uspsList.find(x=> normStr(x.service)===normStr(want));
   return m ? m.retail : 0;
-}
-function findRetailFor(warpCarrier, warpService, epList){
-  if(!epList || !epList.length) return 0;
-  let ws = normStr(warpService);
-  let sameCarrier = epList.filter(x=>x.carrier===warpCarrier && x.hasRetail);
-  if(!sameCarrier.length) return 0;
-  let exact = sameCarrier.find(x=> normStr(x.service)===ws);
-  if(exact) return exact.retail;
-  let keys = ['groundsaver','groundadvantage','priorityexpress','prioritymail','express','ground','firstclass','parcelselect','homedelivery'];
-  for(let k of keys){
-    if(ws.includes(k)){
-      let m = sameCarrier.find(x=> normStr(x.service).includes(k));
-      if(m) return m.retail;
-    }
-  }
-  return 0;
 }
 const server = http.createServer(async (req, res) => {
   if (req.url && req.url.startsWith('/images/')) {
@@ -610,12 +564,12 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.5 - USPS Retail + EasyPost Retail' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.6 - NO EasyPost - USPS Retail Direct' }));
     return;
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasEasyPost: !!EASYPOST_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.5 - USPS Retail + EasyPost Retail', note: 'WARP = cost only. USPS RETAIL + EasyPost retail_rate = retail only. Never rate, never COMMERCIAL.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.6 - NO EasyPost - USPS Retail Direct', note: 'WARP = cost only. USPS RETAIL direct only. No EasyPost. FedEx/UPS direct coming.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -629,8 +583,6 @@ const server = http.createServer(async (req, res) => {
       }
       try {
         const incoming = JSON.parse(body || '{}');
-        let ep = await getEasyPostRetail(incoming);
-        let epList = ep.list || [];
         let usps = await getUSPSRetail(incoming);
         let uspsList = usps.list || [];
         const warpBody = JSON.stringify({
@@ -658,7 +610,10 @@ const server = http.createServer(async (req, res) => {
           let svc = o.serviceLevel || o.name || 'Parcel';
           let cost = Number(o.rate || 0);
           let carrier = carrierFromText(svc);
-          let retail = findRetailFor(carrier, svc, epList);
+          let svcNorm = normStr(svc);
+          let isUSPSService = svcNorm.includes('groundadvantage') || svcNorm.includes('prioritymail') || svcNorm.includes('priorityexpress') || svcNorm.includes('parcelselect') || svcNorm.includes('usps');
+          if(isUSPSService) carrier = 'USPS';
+          let retail = 0;
           if(carrier==='USPS'){ let u = findUSPSRetailFor(svc, uspsList); if(u>0) retail = u; }
           return {
             carrier: carrier,
@@ -671,9 +626,9 @@ const server = http.createServer(async (req, res) => {
         });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (rates.length) {
-          res.end(JSON.stringify({ rates: rates, retail_source: 'usps RETAIL + easypost retail_rate only', retail_count: epList.filter(x=>x.hasRetail).length, usps_retail_count: uspsList.filter(x=>x.hasRetail).length, usps_status: usps.status || null, warp_status: r.status }));
+          res.end(JSON.stringify({ rates: rates, retail_source: 'usps RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, usps_status: usps.status || null, warp_status: r.status }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, easypost_count: epList.length, build: 'PARCEL v20.5 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.6 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -685,4 +640,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v20.5 - USPS Retail + EasyPost Retail listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v20.6 - NO EasyPost - USPS Retail Direct listening on ' + PORT));
