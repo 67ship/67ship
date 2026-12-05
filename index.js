@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.7.1 - NO EasyPost - USPS Retail - Owner Shows Retail
+// index.js - 67ship.com - BUILD: PARCEL v20.7.6 - NO EasyPost - USPS Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -229,7 +229,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.7.1 - NO EasyPost - USPS Retail - Owner Shows Retail</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.7.6 - NO EasyPost - USPS Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount</small></footer>
 <script>
 let K1 = String.fromCharCode(85,80,83);
 let K2 = String.fromCharCode(70,101,100,69,120);
@@ -376,7 +376,7 @@ function drawRates(warpRates){
   if(isShowingOwnerPrice()){
     rows=warpRates.map((r,idx)=>({idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:Number(r.price||0), retail:Number(r.retail||0), showPrice:Number(r.price||0), savePct:0, hasRetail:!!r.retail}));
   } else {
-    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let hasRetail = retail>0; let floor=(warpCost+2.30)/0.971; let showPrice; let savePct; if(hasRetail){ let raw = showMember ? retail*0.69 : retail*0.90; showPrice=Math.max(raw,floor); if(showPrice>retail){ showPrice=retail; savePct=0; } else { savePct = Math.round((1 - showPrice/retail)*100); } } else { showPrice=floor; savePct = showMember ? 31 : 10; } return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct, hasRetail:hasRetail}; });
+    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let hasRetail = retail>0; let floor=(warpCost+2.30)/0.971; let showPrice; let savePct; if(hasRetail){ let raw = showMember ? retail*0.69 : retail*0.90; showPrice=Math.max(raw,floor); if(showPrice>retail){ showPrice=retail; savePct=0; } else { savePct = Math.round((1 - showPrice/retail)*1000)/10; // 1 decimal so Retail - Price = Savings actually matches the % } } else { showPrice=floor; savePct = showMember ? 31 : 10; } return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct, hasRetail:hasRetail}; });
   }
   let pkgCarrier=getPkgCarrier();
   if(pkgCarrier){ rows=rows.filter(r=>r.carrier===pkgCarrier); }
@@ -387,21 +387,32 @@ function drawRates(warpRates){
     return;
   }
   let cheapestIdx = rows.slice().sort((a,b)=>a.showPrice-b.showPrice)[0].idx;
-  let bestScore = rows.map(r=>({idx:r.idx, score:r.showPrice + parseEtaDays(r.eta)*1.5})).sort((a,b)=>a.score-b.score)[0].idx;
-  let bestIdx = bestScore;
-  let cheapestBadgeIdx = cheapestIdx;
-  if(bestIdx===cheapestIdx){
-    let sortedByPrice = rows.slice().sort((a,b)=>a.showPrice-b.showPrice);
-    if(sortedByPrice.length>1) cheapestBadgeIdx = sortedByPrice[1].idx;
-    else cheapestBadgeIdx = -1;
+  // BEST = most value = biggest discount. CHEAPEST = lowest price only. No ETA, no price+speed score.
+  function discountForBest(r){
+    if(r.hasRetail && r.retail>0){
+      if(isShowingOwnerPrice()){
+        let floor=(r.warpCost+2.30)/0.971;
+        let cust=Math.max(r.retail*0.69, floor);
+        if(cust>r.retail) cust=r.retail;
+        return { pct: (1-cust/r.retail)*100, saved: r.retail-cust };
+      } else {
+        return { pct: Number(r.savePct||0), saved: r.retail-r.showPrice };
+      }
+    }
+    return { pct: -1, saved: 0 };
   }
+  function sortByBest(a,b){ let da=discountForBest(a), db=discountForBest(b); if(db.pct!==da.pct) return db.pct-da.pct; if(db.saved!==da.saved) return db.saved-da.saved; return a.showPrice-b.showPrice; }
+  let bestIdx;
+  if(rows.some(r=>r.hasRetail)){ bestIdx = rows.slice().sort(sortByBest)[0].idx; }
+  else { bestIdx = cheapestIdx; }
+  let cheapestBadgeIdx = cheapestIdx; // CHEAPEST never moves - it is always the lowest price.
   let view = rows.slice();
   if(sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
-  else if(sortMode==='best') view.sort((a,b)=> (a.showPrice + parseEtaDays(a.eta)*1.5) - (b.showPrice + parseEtaDays(b.eta)*1.5));
+  else if(sortMode==='best') view.sort(sortByBest);
   else if(sortMode==='c3') view = view.filter(r=>r.carrier===K3);
   else if(sortMode==='c1') view = view.filter(r=>r.carrier===K1);
   else if(sortMode==='c2') view = view.filter(r=>r.carrier===K2);
-  if(sortMode==='best' || sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
+  // No second re-sort - Best stays sorted by biggest discount, Cheapest stays sorted by lowest price.
   let startingRow = view.slice().sort((a,b)=>a.showPrice-b.showPrice)[0];
   document.getElementById('starting').textContent = startingRow ? '$'+startingRow.showPrice.toFixed(2) : '-';
   let sortHtml = '<div class="ps-choose">'+t('choose_service')+'</div><div class="ps-sort"><b>'+t('sort_by')+'</b> <button onclick="setSort(\\'best\\')" class="'+(sortMode==='best'?'active':'')+'">'+t('sort_best')+'</button><span>|</span> <button onclick="setSort(\\'cheapest\\')" class="'+(sortMode==='cheapest'?'active':'')+'">'+t('sort_cheapest')+'</button><span>|</span> <button onclick="setSort(\\'c3\\')" class="'+(sortMode==='c3'?'active':'')+'">'+K3+'</button><span>|</span> <button onclick="setSort(\\'c1\\')" class="'+(sortMode==='c1'?'active':'')+'">'+K1+'</button><span>|</span> <button onclick="setSort(\\'c2\\')" class="'+(sortMode==='c2'?'active':'')+'">'+K2+'</button></div>';
@@ -410,19 +421,26 @@ function drawRates(warpRates){
     let isBest = r.idx===bestIdx;
     let isCheapest = r.idx===cheapestBadgeIdx;
     let badge = '';
-    if(isBest) badge = '<span class="ps-badge best">BEST</span>';
+    if(isBest && isCheapest) badge = '<span class="ps-badge best">BEST</span> <span class="ps-badge cheapest">CHEAPEST</span>';
+    else if(isBest) badge = '<span class="ps-badge best">BEST</span>';
     else if(isCheapest) badge = '<span class="ps-badge cheapest">CHEAPEST</span>';
     let name = displayName(r);
     if(r.carrier===K1 && !name.includes('®')) name = name + '®';
     let saveLine;
     if(isShowingOwnerPrice()){
       if(r.hasRetail){
-        let cust31 = Math.max(r.retail*0.69, (r.warpCost+2.30)/0.971);
-        let profit31 = cust31 - r.warpCost;
-        saveLine = t('owner_only') + ' • Retail $' + r.retail.toFixed(2) + ' • Customer at 31% off: $' + cust31.toFixed(2) + ' • Profit: $' + profit31.toFixed(2);
+        let want31 = r.retail*0.69;
+        let floorPrice = (r.warpCost+2.30)/0.971;
+        let cust31 = Math.max(want31, floorPrice);
+        let profit31 = cust31*0.971 - 0.30 - r.warpCost;
+        if(want31 < floorPrice){
+          saveLine = t('owner_only') + ' • Retail $' + r.retail.toFixed(2) + ' • 31% off would be $' + want31.toFixed(2) + ' - BELOW COST $' + r.warpCost.toFixed(2) + ' - so raised to $' + cust31.toFixed(2) + ' • True profit after Stripe: $' + profit31.toFixed(2);
+        } else {
+          saveLine = t('owner_only') + ' • Retail $' + r.retail.toFixed(2) + ' • Customer at 31% off: $' + cust31.toFixed(2) + ' • True profit after Stripe: $' + profit31.toFixed(2);
+        }
       } else { saveLine = t('owner_only') + ' • No USPS retail yet'; }
-    } else { saveLine = r.hasRetail ? t('save_line')+' '+r.savePct+'% • '+t('deepest') : 'Best deal price - retail coming soon from direct carrier API'; }
-    let retailLine = !r.hasRetail ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>'; // Show retail in Owner AND customer view
+    } else { saveLine = r.hasRetail ? t('save_line')+' $'+(r.retail-r.showPrice).toFixed(2)+' ('+Number(r.savePct).toFixed(1)+'% ) • '+t('deepest') : 'Best deal price - retail coming soon from direct carrier API'; }
+    let retailLine = !r.hasRetail ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
     if(i===0 && selectedIdx===0) isSel=' selected';
@@ -559,6 +577,16 @@ function findUSPSRetailFor(warpService, uspsList){
   let m = uspsList.find(x=> normStr(x.service)===normStr(want));
   return m ? m.retail : 0;
 }
+async function getWARPQuote(incoming){
+  if(!CARRIER_API_URL || !CARRIER_API_KEY) return { options:[], error:'no_warp_keys' };
+  let warpBody = JSON.stringify({ shipmentType:'PARCEL', pickupDate: new Date().toISOString().slice(0,10), pickupInfo:{ zipcode:String(incoming.from_zip||''), city:String(incoming.from_city||''), state:String(incoming.from_state||'') }, deliveryInfo:{ zipcode:String(incoming.to_zip||''), city:String(incoming.to_city||''), state:String(incoming.to_state||'') }, items:[{ name:'Box A', length:Number(incoming.length||10), width:Number(incoming.width||8), height:Number(incoming.height||6), sizeUnit:'IN', totalWeight:Number(incoming.weight_lbs||2), weightUnit:'lbs', quantity:1 }] });
+  try{
+    let r = await fetch(CARRIER_API_URL, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json', 'apikey': CARRIER_API_KEY }, body: warpBody });
+    let txt = await r.text(); let parsed={}; try{ parsed=JSON.parse(txt); }catch(e){}
+    let options = parsed.options || parsed.quotes || [];
+    return { status:r.status, url_host: CARRIER_API_URL.split('/')[2]||'', options: options, raw_preview: String(txt||'').slice(0,2000), sent: JSON.parse(warpBody) };
+  }catch(e){ return { options:[], error:e.message }; }
+}
 const server = http.createServer(async (req, res) => {
   if (req.url && req.url.startsWith('/images/')) {
     const fileName = req.url.split('/images/')[1].split('?')[0];
@@ -582,11 +610,18 @@ const server = http.createServer(async (req, res) => {
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v20.7.1' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v20.7.6' })); return;
+  }
+  if(req.url.startsWith('/api/warp-test')){
+    let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
+    let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6), from_city: q.from_city||'', from_state: q.from_state||'', to_city: q.to_city||'', to_state: q.to_state||'' };
+    let warp = await getWARPQuote(incoming);
+    let usps = await getUSPSRetail(incoming);
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, warp: warp, usps_retail: usps.list || [], build: 'PARCEL v20.7.6' })); return;
   }
 if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.7.1 - NO EasyPost - USPS Retail - Owner Shows Retail', note: 'WARP = cost only. USPS RETAIL direct only. No EasyPost. Owner sees cost + retail.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.7.6 - NO EasyPost - USPS Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount', note: 'WARP = cost only. USPS RETAIL direct only. No EasyPost. Owner sees cost + retail + true profit.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -645,7 +680,7 @@ if (req.url === '/api/status') {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, retail_source: 'usps RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, usps_status: usps.status || null, usps_error: usps.error || null, warp_status: r.status }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.7.1 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.7.6 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -657,4 +692,4 @@ if (req.url === '/api/status') {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v20.7.1 - NO EasyPost - USPS Retail - Owner Shows Retail listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v20.7.6 - NO EasyPost - USPS Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount listening on ' + PORT));
