@@ -1,10 +1,11 @@
-// index.js - 67ship.com - BUILD: PARCEL v19.8.1 - Top Bar Cleanup: No Home/Ship, No Check/Founding/Dashboard, Keep API Test + Pirate Ship Packages
+// index.js - 67ship.com - BUILD: PARCEL v19.9 - WARP Cost + EasyPost Retail + Top Bar Cleanup
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const PORT = process.env.PORT || 3000;
 const CARRIER_API_URL = process.env.CARRIER_API_URL || '';
 const CARRIER_API_KEY = process.env.CARRIER_API_KEY || '';
+const EASYPOST_API_KEY = process.env.EASYPOST_API_KEY || '';
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -169,7 +170,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.8.1 - Top Bar Cleanup</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v19.9 - WARP Cost + EasyPost Retail</small></footer>
 <script>
 let BETA_MODE = true;
 let K1 = String.fromCharCode(85,80,83);
@@ -256,26 +257,26 @@ const PKG_TYPES = {
   usps_exp_legal:{carrier:'USPS',lock:true,L:15,W:9.5,H:0.5,note:'USPS Express Legal Flat Rate Envelope - size locked. Only USPS rates will show.'},
   usps_exp_padded:{carrier:'USPS',lock:true,L:12.5,W:9.5,H:1,note:'USPS Express Padded Flat Rate Envelope - size locked. Only USPS rates will show.'},
   ups_env:{carrier:'UPS',lock:true,L:15,W:10,H:0.5,note:'UPS Express Envelope - size locked. Only UPS rates will show.'},
-  ups_small:{carrier:'UPS',lock:true,L:13,W:11,H:2,note:'UPS Small Express Box - size locked. Only UPS rates will show.'},
-  ups_medium:{carrier:'UPS',lock:true,L:16,W:11,H:3,note:'UPS Medium Express Box - size locked. Only UPS rates will show.'},
-  ups_large:{carrier:'UPS',lock:true,L:18,W:13,H:3,note:'UPS Large Express Box - size locked. Only UPS rates will show.'},
-  ups_tube:{carrier:'UPS',lock:true,L:38,W:6,H:6,note:'【entity-UPS¦canonical_name=UPS】 Express Tube - size locked. Only 【entity-UPS¦canonical_name=UPS】 rates will show.'},
-  ups_pak:{carrier:'【entity-UPS¦canonical_name=UPS】',lock:true,L:16,W:12.75,H:2,note:'【entity-UPS¦canonical_name=UPS】 Express Pak - size locked. Only 【entity-UPS¦canonical_name=UPS】 rates will show.'},
-  fedex_env:{carrier:'【entity-FedEx¦canonical_name=FedEx】',lock:true,L:12.5,W:9.5,H:0.5,note:'FedEx Envelope - size locked. Only FedEx rates will show.'},
+  ups_small:{carrier:'UPS',lock:true,L:13,W:11,H:2,note:'UPS Small Express Box - size locked. Only 【entity-UPS¦canonical_name=UPS】 rates will show.'},
+  ups_medium:{carrier:'【entity-UPS¦canonical_name=UPS】',lock:true,L:16,W:11,H:3,note:'【entity-UPS¦canonical_name=UPS】 Medium Express Box - size locked. Only 【entity-UPS¦canonical_name=UPS】 rates will show.'},
+  ups_large:{carrier:'【entity-UPS¦canonical_name=UPS】',lock:true,L:18,W:13,H:3,note:'【entity-UPS¦canonical_name=UPS】 Large Express Box - size locked. Only UPS rates will show.'},
+  ups_tube:{carrier:' UPS',lock:true,L:38,W:6,H:6,note:' UPS Express Tube - size locked. Only UPS rates will show.'},
+  ups_pak:{carrier:' UPS',lock:true,L:16,W:12.75,H:2,note:' UPS Express Pak - size locked. Only UPS rates will show.'},
+  fedex_env:{carrier:' FedEx',lock:true,L:12.5,W:9.5,H:0.5,note:'FedEx Envelope - size locked. Only FedEx rates will show.'},
   fedex_pak:{carrier:'FedEx',lock:true,L:15.5,W:12,H:1,note:'FedEx Pak - size locked. Only FedEx rates will show.'},
   fedex_small:{carrier:'FedEx',lock:true,L:12.375,W:10.875,H:1.5,note:'FedEx Small Box - size locked. Only FedEx rates will show.'},
   fedex_medium:{carrier:'FedEx',lock:true,L:13.25,W:11.5,H:2.375,note:'FedEx Medium Box - size locked. Only FedEx rates will show.'},
   fedex_large:{carrier:'FedEx',lock:true,L:17.88,W:12.38,H:3.38,note:'FedEx Large Box - size locked. Only FedEx rates will show.'},
-  fedex_xlarge:{carrier:'FedEx',lock:true,L:21.75,W:16.75,H:3.5,note:'FedEx Extra Large Box - size locked. Only FedEx rates will show.'},
-  fedex_tube:{carrier:'FedEx',lock:true,L:38,W:6,H:6,note:'FedEx Tube - size locked. Only FedEx rates will show.'}
+  fedex_xlarge:{carrier:'FedEx',lock:true,L:21.75,W:16.75,H:3.5,note:'【entity-FedEx¦canonical_name=FedEx】 Extra Large Box - size locked. Only 【entity-FedEx¦canonical_name=FedEx】 rates will show.'},
+  fedex_tube:{carrier:'【entity-FedEx¦canonical_name=FedEx】',lock:true,L:38,W:6,H:6,note:'【entity-FedEx¦canonical_name=FedEx】 Tube - size locked. Only 【entity-FedEx¦canonical_name=FedEx】 rates will show.'}
 };
 function getPkgCarrier(){
   let sel=document.getElementById('pkgType');
   if(!sel) return null;
   let p=PKG_TYPES[sel.value];
   if(!p) return null;
-  if(p.carrier==='【entity-USPS¦canonical_name=USPS】') return K3;
-  if(p.carrier==='【entity-UPS¦canonical_name=UPS】') return K1;
+  if(p.carrier===' USPS') return K3;
+  if(p.carrier===' UPS') return K1;
   if(p.carrier==='FedEx') return K2;
   return null;
 }
@@ -315,7 +316,7 @@ function drawRates(warpRates){
   if(isShowingOwnerPrice()){
     rows=warpRates.map((r,idx)=>({idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:Number(r.price||0), retail:Number(r.price||0), showPrice:Number(r.price||0), savePct:0}));
   } else {
-    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let raw = retail ? (showMember ? retail*0.69 : retail*0.90) : (warpCost+2.30)/0.971; let floor=(warpCost+2.30)/0.971; let showPrice=Math.max(raw,floor); let savePct = Math.round((1 - showPrice/retail)*100); return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct}; });
+    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let raw = retail ? (showMember ? retail*0.69 : retail*0.90) : warpCost*2.0*(showMember ? 0.69 : 0.90); let floor=(warpCost+2.30)/0.971; let showPrice=Math.max(raw,floor); let savePct = retail ? Math.round((1 - showPrice/retail)*100) : (showMember ? 31 : 10); return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct}; });
   }
   let pkgCarrier=getPkgCarrier();
   if(pkgCarrier){ rows=rows.filter(r=>r.carrier===pkgCarrier); }
@@ -365,7 +366,7 @@ function drawRates(warpRates){
   }).join('');
   list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
-async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=document.getElementById('fromZip').value+'-'+document.getElementById('toZip').value+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:document.getElementById('fromZip').value,to_zip:document.getElementById('toZip').value,weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent= (currentLang==='es' ? 'Tarifas en vivo actualizadas en ' : 'Live rates updated in ')+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent=t('get_rates'); if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'No se pudieron obtener tarifas en vivo.' : 'Could not get live rates.')+'</b><p>'+e.message+'</p><p>'+(currentLang==='es' ? 'No se muestran precios de prueba.' : 'No demo prices shown.')+'</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Error al obtener tarifas en vivo.' : 'Error getting live rates.';}}
+async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=document.getElementById('fromZip').value+'-'+document.getElementById('toZip').value+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:document.getElementById('fromZip').value,to_zip:document.getElementById('toZip').value,weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, retail:r.retail, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent= (currentLang==='es' ? 'Tarifas en vivo actualizadas en ' : 'Live rates updated in ')+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent=t('get_rates'); if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'No se pudieron obtener tarifas en vivo.' : 'Could not get live rates.')+'</b><p>'+e.message+'</p><p>'+(currentLang==='es' ? 'No se muestran precios de prueba.' : 'No demo prices shown.')+'</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Error al obtener tarifas en vivo.' : 'Error getting live rates.';}}
 function scheduleLiveUpdate(){renderWeight(); let st=document.getElementById('liveStatus'); if(st) st.textContent= currentLang==='es' ? 'Escribiendo… actualizando tarifas en vivo en un momento…' : 'Typing… updating live rates in a moment…'; if(liveTimer) clearTimeout(liveTimer); liveTimer=setTimeout(()=>{showRates();}, 800);}
 function formatCard(el){ let v=el.value.replace(/\\D/g,'').slice(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
 function formatExp(el){ let v=el.value.replace(/\\D/g,'').slice(0,4); if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }
@@ -442,6 +443,60 @@ updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); upd
 </body>
 </html>
 `;
+function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function carrierFromText(s){
+  let l = String(s||'').toLowerCase();
+  if(l.includes('usps') || l.includes('us postal') || l.includes('united states postal')) return 'USPS';
+  if(l.includes('ups') || l.includes('united parcel')) return 'UPS';
+  if(l.includes('fedex') || l.includes('federal express')) return 'FedEx';
+  return 'Parcel';
+}
+async function getEasyPostRetail(incoming){
+  if(!EASYPOST_API_KEY) return { list: [], error: 'no_easypost_key' };
+  try{
+    let weightOz = Math.max(1, Math.round(Number(incoming.weight_lbs||2)*16));
+    let epBody = {
+      shipment: {
+        to_address: { zip: String(incoming.to_zip||''), city: String(incoming.to_city||''), state: String(incoming.to_state||''), country: 'US' },
+        from_address: { zip: String(incoming.from_zip||''), city: String(incoming.from_city||''), state: String(incoming.from_state||''), country: 'US' },
+        parcel: { length: Number(incoming.length||10), width: Number(incoming.width||8), height: Number(incoming.height||6), weight: weightOz }
+      }
+    };
+    let auth = Buffer.from(EASYPOST_API_KEY + ':').toString('base64');
+    let r = await fetch('https://api.easypost.com/v2/shipments', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Basic '+auth }, body: JSON.stringify(epBody) });
+    let txt = await r.text();
+    let data = {};
+    try{ data = JSON.parse(txt); }catch(e){}
+    let rates = data.rates || [];
+    let list = rates.map(x=>{
+      let retail = Number(x.retail_rate || x.rate || 0);
+      return { carrier: carrierFromText(x.carrier || x.carrier_account_id || ''), service: x.service || '', retail: retail, eta: x.delivery_date || x.estimated_delivery_date || '', rawService: x.service || '' };
+    }).filter(x=>x.retail>0);
+    return { list: list, count: list.length, status: r.status };
+  }catch(e){ return { list:[], error: e.message }; }
+}
+function findRetailFor(warpCarrier, warpService, epList){
+  if(!epList || !epList.length) return 0;
+  let ws = normStr(warpService);
+  // 1. Same carrier + service contains same key words
+  let sameCarrier = epList.filter(x=>x.carrier===warpCarrier);
+  if(!sameCarrier.length) sameCarrier = epList;
+  // Try exact normalized match
+  let exact = sameCarrier.find(x=> normStr(x.service)===ws);
+  if(exact) return exact.retail;
+  // Try key words: Ground Advantage, Priority, Express, Ground, etc.
+  let keys = ['groundadvantage','priorityexpress','prioritymail','express','ground','firstclass','parcelselect','home delivery','ground'];
+  for(let k of keys){
+    if(ws.includes(k)){
+      let m = sameCarrier.find(x=> normStr(x.service).includes(k));
+      if(m) return m.retail;
+    }
+  }
+  // Fallback: cheapest in same carrier
+  let sorted = sameCarrier.slice().sort((a,b)=>a.retail-b.retail);
+  if(sorted.length) return sorted[0].retail;
+  return 0;
+}
 const server = http.createServer(async (req, res) => {
   if (req.url && req.url.startsWith('/images/')) {
     const fileName = req.url.split('/images/')[1].split('?')[0];
@@ -458,12 +513,12 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.8.1 - Top Bar Cleanup' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v19.9 - WARP Cost + EasyPost Retail' }));
     return;
   }
   if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', url_path: CARRIER_API_URL ? CARRIER_API_URL.split('.com')[1] : '', key_length: CARRIER_API_KEY ? CARRIER_API_KEY.length : 0, build: 'PARCEL v19.8.1 - Top Bar Cleanup', note: 'WARP key stays on server only. Google key is sent to browser for Places autocomplete, restrict it to 67ship.com in Google Cloud.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasEasyPost: !!EASYPOST_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v19.9 - WARP Cost + EasyPost Retail', note: 'WARP = cost only. EasyPost = retail only. Neither key ever appears in browser.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -477,6 +532,10 @@ const server = http.createServer(async (req, res) => {
       }
       try {
         const incoming = JSON.parse(body || '{}');
+        // 1. EasyPost for RETAIL - run first, don't block WARP if it fails
+        let ep = await getEasyPostRetail(incoming);
+        let epList = ep.list || [];
+        // 2. WARP for COST
         const warpBody = JSON.stringify({
           shipmentType: 'PARCEL',
           pickupDate: new Date().toISOString().slice(0,10),
@@ -498,18 +557,27 @@ const server = http.createServer(async (req, res) => {
         let parsed = {};
         try { parsed = JSON.parse(txt); } catch(e) {}
         let options = parsed.options || parsed.quotes || [];
-        let rates = options.map(o => ({
-          carrier: 'Parcel',
-          service: o.serviceLevel || o.name || 'Parcel',
-          price: Number(o.rate || 0),
-          retail: Number(o.retailRate || o.retail || o.listPrice || o.publishedRate || o.retail_price || 0),
-          eta: o.estimatedDeliveryDate ? 'Arrives ' + String(o.estimatedDeliveryDate).slice(0,10) : ''
-        }));
+        let rates = options.map(o => {
+          let svc = o.serviceLevel || o.name || 'Parcel';
+          let cost = Number(o.rate || 0);
+          let carrier = carrierFromText(svc);
+          let retail = findRetailFor(carrier, svc, epList);
+          // If EasyPost had no match, fall back to cost x 2 so Guest/Member still split
+          if(!retail) retail = cost * 2.0;
+          return {
+            carrier: carrier,
+            service: svc,
+            price: cost,
+            retail: retail,
+            eta: o.estimatedDeliveryDate ? 'Arrives ' + String(o.estimatedDeliveryDate).slice(0,10) : '',
+            easypost_matched: retail !== cost*2.0
+          };
+        });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (rates.length) {
-          res.end(JSON.stringify({ rates: rates, raw: parsed }));
+          res.end(JSON.stringify({ rates: rates, retail_source: 'easypost', retail_count: epList.length, warp_status: r.status }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v19.8.1 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, easypost_count: epList.length, build: 'PARCEL v19.9 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -521,4 +589,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v19.8.1 - Top Bar Cleanup listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v19.9 - WARP Cost + EasyPost Retail listening on ' + PORT));
