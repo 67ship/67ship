@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.6.1 - NO EasyPost - USPS Retail Direct Fixed
+// index.js - 67ship.com - BUILD: PARCEL v20.6.2 - NO EasyPost - USPS Token Form Fix
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -229,7 +229,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.4 - TRUE Retail Only</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.6.2 - NO EasyPost - USPS Token Form Fix</small></footer>
 <script>
 let K1 = String.fromCharCode(85,80,83);
 let K2 = String.fromCharCode(70,101,100,69,120);
@@ -516,10 +516,12 @@ async function getUSPSRetail(incoming){
   try{
     let now = Date.now();
     if(!_uspsToken || now >= _uspsTokenExp){
-      let tr = await fetch('https://apis.usps.com/oauth2/v3/token', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ client_id: USPS_CLIENT_ID, client_secret: USPS_CLIENT_SECRET, grant_type:'client_credentials', scope:'prices' }) });
+      let form = new URLSearchParams({ grant_type:'client_credentials', client_id: USPS_CLIENT_ID, client_secret: USPS_CLIENT_SECRET });
+      let tr = await fetch('https://apis.usps.com/oauth2/v3/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body: form.toString() });
       let tj = {};
-      try{ tj = JSON.parse(await tr.text()); }catch(e){}
-      if(!tj.access_token) return { list:[], error:'usps_token_failed', status: tr.status, token_response_keys: Object.keys(tj||{}) };
+      let rawT = '';
+      try{ rawT = await tr.text(); tj = JSON.parse(rawT); }catch(e){}
+      if(!tj.access_token) return { list:[], error:'usps_token_failed', status: tr.status, error_description: tj.error_description || tj.error || '', raw_token_response: String(rawT||'').slice(0,500) };
       _uspsToken = tj.access_token;
       _uspsTokenExp = now + ((Number(tj.expires_in||28800)-300)*1000);
     }
@@ -579,11 +581,11 @@ const server = http.createServer(async (req, res) => {
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v20.6.1' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v20.6.2' })); return;
   }
 if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.6.1 - NO EasyPost - USPS Retail Direct Fixed', note: 'WARP = cost only. USPS RETAIL direct only. No EasyPost. FedEx/UPS direct coming.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.6.2 - NO EasyPost - USPS Token Form Fix', note: 'WARP = cost only. USPS RETAIL direct only. No EasyPost. FedEx/UPS direct coming.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -642,7 +644,7 @@ if (req.url === '/api/status') {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, retail_source: 'usps RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, usps_status: usps.status || null, usps_error: usps.error || null, warp_status: r.status }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.6.1 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.6.2 - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -654,4 +656,4 @@ if (req.url === '/api/status') {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v20.6.1 - NO EasyPost - USPS Retail Direct Fixed listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v20.6.2 - NO EasyPost - USPS Token Form Fix listening on ' + PORT));
