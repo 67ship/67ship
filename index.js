@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -261,6 +261,10 @@ body.sidebar-collapsed .side-collapse .arrow{font-size:13px}
 .side-help{width:42px;height:42px;border-radius:50%;background:#2563eb;color:#fff;border:0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.35)}
 .side-help:hover{background:#1d4ed8}
 
+/* LANG BAR: when sidebar is on, shift right so English / Español is not cut off behind the sidebar */
+body.has-sidebar .lang-bar{margin-left:232px}
+body.sidebar-collapsed .lang-bar{margin-left:64px}
+@media(max-width:820px){ body.has-sidebar .lang-bar{margin-left:64px} }
 @media(max-width:820px){
   body.has-sidebar main{margin-left:68px}
   body.has-sidebar #sidebar{width:68px;padding:14px 6px 12px}
