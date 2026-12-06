@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-COLLAPSED-FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -227,9 +227,74 @@ header{position:relative}
 .auth-card{padding:20px}
 .two-col{flex-direction:column}
 }
+
+/* ---- SIDEBAR DASH - like Pirate Ship screenshot, with 67 logo ---- */
+#sidebar{display:none;position:fixed;left:0;top:0;bottom:0;width:232px;background:#fff;border-right:1px solid #e2e8f0;z-index:50;flex-direction:column;padding:14px 10px 12px;box-sizing:border-box}
+body.has-sidebar #sidebar{display:flex}
+body.has-sidebar header{display:none}
+body.has-sidebar main{margin-left:232px}
+body.sidebar-collapsed #sidebar{width:68px;padding:14px 6px 12px}
+body.sidebar-collapsed main{margin-left:68px}
+.side-logo{display:flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;padding:6px 8px 14px;border-bottom:1px solid #e2e8f0;margin-bottom:10px}
+.side-logo-mark{width:52px;height:48px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;font-size:26px;letter-spacing:-1px;box-shadow:0 6px 18px rgba(249,115,22,.35),inset 0 1.5px 0 rgba(255,255,255,.6);flex-shrink:0}
+.side-logo-word{font-weight:900;font-size:28px;color:#2563eb;letter-spacing:.5px;line-height:1}
+.side-logo-word small{display:block;font-size:11px;color:#64748b;letter-spacing:0;font-weight:700;margin-top:2px}
+body.sidebar-collapsed .side-logo-word{display:none}
+body.sidebar-collapsed .side-logo{justify-content:center;padding:6px 0 14px}
+.side-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.side-link{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:12px;cursor:pointer;font-weight:700;font-size:15px;color:#334155;background:transparent;border:0;text-align:left;width:100%;box-sizing:border-box}
+.side-link:hover{background:#f8fafc}
+.side-link.active{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.side-link .ico{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.side-link .lbl{white-space:nowrap;overflow:hidden}
+body.sidebar-collapsed .side-link{justify-content:center;padding:12px 0}
+body.sidebar-collapsed .side-link .lbl{display:none}
+.side-collapse{margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:999px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-weight:800;font-size:13px;color:#334155;width:100%;box-sizing:border-box;justify-content:center}
+/* Collapsed look from your screenshot: narrow strip, icons only, -> Expand at bottom */
+body.sidebar-collapsed #sidebar{width:64px;padding:14px 6px 10px}
+body.sidebar-collapsed main{margin-left:64px}
+body.sidebar-collapsed .side-logo{justify-content:center;padding:6px 0 14px}
+body.sidebar-collapsed .side-logo-word{display:none}
+body.sidebar-collapsed .side-logo-mark{width:44px;height:42px;font-size:22px;border-radius:12px}
+body.sidebar-collapsed .side-link{justify-content:center;padding:11px 0}
+body.sidebar-collapsed .side-link .lbl{display:none}
+body.sidebar-collapsed .side-collapse{padding:8px 2px;gap:2px;font-size:10px;border:0;background:transparent;justify-content:center}
+body.sidebar-collapsed .side-collapse .lbl{display:inline}
+body.sidebar-collapsed .side-collapse .arrow{font-size:13px}
+.side-bottom{margin-top:10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.side-help{width:42px;height:42px;border-radius:50%;background:#2563eb;color:#fff;border:0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.side-help:hover{background:#1d4ed8}
+
+@media(max-width:820px){
+  body.has-sidebar main{margin-left:68px}
+  body.has-sidebar #sidebar{width:68px;padding:14px 6px 12px}
+  body.has-sidebar .side-logo-word{display:none}
+  body.has-sidebar .side-link{justify-content:center;padding:12px 0}
+  body.has-sidebar .side-link .lbl{display:none}
+  body.has-sidebar .side-collapse .lbl{display:inline;font-size:10px}
+  body.has-sidebar .side-collapse{padding:8px 2px;gap:2px}
+  body.has-sidebar .side-logo{justify-content:center;padding:6px 0 14px}
+}
 </style>
 </head>
 <body>
+<div id="sidebar">
+  <div class="side-logo" onclick="go('dash')">
+    <div class="side-logo-mark">67</div>
+    <div class="side-logo-word">ship<small>67ship.com</small></div>
+  </div>
+  <div class="side-nav">
+    <button class="side-link" data-side="ship" onclick="sidebarGo('ship')"><span class="ico">📦</span><span class="lbl">Ship</span></button>
+    <button class="side-link" data-side="rates" onclick="sidebarGo('rates')"><span class="ico">💲</span><span class="lbl">Rates</span></button>
+    <button class="side-link" data-side="shipments" onclick="sidebarGo('shipments')"><span class="ico">📊</span><span class="lbl">Reports</span></button>
+    <button class="side-link" data-side="settings" onclick="sidebarGo('settings')"><span class="ico">⚙️</span><span class="lbl">Settings</span></button>
+    <button class="side-link" data-side="support" onclick="sidebarGo('support')"><span class="ico">🛟</span><span class="lbl">Support</span></button>
+    <button class="side-link" data-side="logout" onclick="logout()"><span class="ico">🚪</span><span class="lbl">Logout</span></button>
+  </div>
+  <button class="side-collapse" onclick="toggleSidebar()"><span class="arrow">◀</span><span class="lbl">Collapse</span></button>
+  <div class="side-bottom"><button class="side-help" onclick="go('support')" title="Support">💬</button></div>
+</div>
+
 <div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
 <header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><nav class="nav"><a href="#" onclick="go('ship');return false">Rates</a><a href="#" onclick="go('home');return false">Features</a><a href="#" onclick="go('api');return false">API Test</a></nav><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
 <main>
@@ -267,6 +332,8 @@ header{position:relative}
 <div id="page-ship" class="hidden"><div class="box ship-box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="ship_title">Ship a package</h2><p style="color:#475569"><span data-i18n="ship_sub">Rates come from the live API via the server.</span> <span id="rateSource" class="badge badge-off">Checking…</span> <span id="priceTierBadge" class="badge badge-gold">GUEST - 10% Off</span></p><div id="ownerTestWrap" class="hidden" style="background:#fff;border:2px solid #0f172a;border-radius:16px;padding:10px;margin:16px 0;text-align:center"><button id="ownerTestBtn" onclick="toggleOwnerView()" style="height:36px;padding:0 14px;border-radius:999px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;cursor:pointer;border:1.5px solid #0f172a">Owner</button><div class="small" style="margin-top:6px;font-size:12px">Black = ON • White = OFF</div></div><div id="ownerBanner" class="hidden" style="background:#0f172a;color:#fff;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b data-i18n="owner_on">Owner ON - My Cost</b></div><div id="customerBanner" class="hidden" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b data-i18n="owner_off">Owner OFF - Customer Prices</b></div><div id="normalBanner" style="background:#fff7ed;border:2px solid #f97316;border-radius:16px;padding:14px;margin:16px 0;text-align:center"><b id="priceToggleText">Showing GUEST prices - 10% off retail.</b><br><button id="priceToggleBtn" class="btn2" style="margin-top:8px" onclick="togglePrice()" data-i18n="show_member">Show Member Prices Instead</button></div><p class="small" style="text-align:left;margin:12px 0 0" data-i18n="guest_note">Guest checkout works. No account needed. You just need a sender address for the label.</p><div class="addr-title" data-i18n="sender_title">Sender Address</div><p class="addr-sub" data-i18n="sender_sub">This goes on the label as the return address. Plain typing. No popup. No Google cost.</p><label data-i18n="sender_name">Sender Full Name</label><input id="fromName" placeholder="Your full name" data-i18n-ph="ph_name"><label data-i18n="sender_street">Sender Street Address</label><div class="addr-autocomplete-wrap"><input id="fromAddr" placeholder="Street address" autocomplete="off" data-i18n-ph="ph_street"><div id="fromAddrDropdown" class="autocomplete-dropdown hidden"></div></div><div class="row"><div style="flex:1"><label data-i18n="sender_apt">Apt / Suite (Optional)</label><input id="fromApt" placeholder="Apt / Suite" data-i18n-ph="ph_apt"></div><div style="flex:1"><label data-i18n="sender_city">Sender City</label><input id="fromCity" value="Van Nuys" placeholder="City" data-i18n-ph="ph_city"></div></div><div class="row"><div style="flex:1"><label data-i18n="sender_state">Sender State</label><input id="fromState" value="CA" placeholder="CA" data-i18n-ph="ph_state"></div><div style="flex:1"><label data-i18n="sender_zip">Sender ZIP</label><input id="fromZip" value="91401" placeholder="91401" data-i18n-ph="ph_zip"></div></div><div class="addr-title" data-i18n="receiver_title">Receiver Address</div><p class="addr-sub" data-i18n="receiver_sub">Where is it going? Type street + city, e.g. 338 Sycamore Brookville. Tap a suggestion to use it, or press Tab / Enter to keep what you typed - still 1 token for this address.</p><label data-i18n="receiver_name">Receiver Full Name</label><input id="toName" placeholder="Who is it going to?" data-i18n-ph="ph_to_name"><label data-i18n="receiver_street">Receiver Street Address</label><div class="addr-autocomplete-wrap"><input id="toAddr" placeholder="Type street + city - e.g. 338 Sycamore Brookville" autocomplete="off" data-i18n-ph="ph_street_autocomplete"><div id="toAddrDropdown" class="autocomplete-dropdown hidden"></div></div><div class="row"><div style="flex:1"><label data-i18n="receiver_city">Receiver City</label><input id="toCity" value="Granbury" placeholder="City" data-i18n-ph="ph_city"></div><div style="flex:1"><label data-i18n="receiver_state">Receiver State</label><input id="toState" value="TX" placeholder="TX" data-i18n-ph="ph_state"></div></div><label data-i18n="receiver_zip">Receiver ZIP</label><input id="toZip" value="76049" placeholder="76049" data-i18n-ph="ph_zip"><label data-i18n="weight_label">Weight</label><div class="row"><input id="lbs" type="number" value="5" placeholder="lbs"><input id="oz" type="number" value="0" placeholder="oz"></div><label>Package Type</label><select id="pkgType" onchange="applyPkgType()"><optgroup label="Custom"><option value="custom">Box or Rigid Packaging</option><option value="envelope">Envelope, Padded Envelope, Poly Bag, Soft Pack, or Box in a Bag</option><option value="tube">Tube or Irregular Packaging</option></optgroup><optgroup label="USPS"><option value="usps_small">USPS Priority Small Flat Rate Box</option><option value="usps_medium">USPS Priority Medium Flat Rate Box</option><option value="usps_large">USPS Priority Large Flat Rate Box</option><option value="usps_env">USPS Priority Flat Rate Envelope</option><option value="usps_legal">USPS Priority Legal Flat Rate Envelope</option><option value="usps_padded">USPS Priority Padded Flat Rate Envelope</option><option value="usps_exp_env">USPS Priority Express Flat Rate Envelope</option><option value="usps_exp_legal">USPS Priority Express Legal Flat Rate Envelope</option><option value="usps_exp_padded">USPS Priority Express Padded Flat Rate Envelope</option></optgroup><optgroup label="UPS"><option value="ups_env">UPS Express Envelope</option><option value="ups_small">UPS Small Express Box</option><option value="ups_medium">UPS Medium Express Box</option><option value="ups_large">UPS Large Express Box</option><option value="ups_tube">UPS Express Tube</option><option value="ups_pak">UPS Express Pak</option></optgroup><optgroup label="FedEx"><option value="fedex_env">FedEx Envelope</option><option value="fedex_pak">FedEx Pak</option><option value="fedex_small">FedEx Small Box</option><option value="fedex_medium">FedEx Medium Box</option><option value="fedex_large">FedEx Large Box</option><option value="fedex_xlarge">FedEx Extra Large Box</option><option value="fedex_tube">FedEx Tube</option></optgroup></select><p id="pkgNote" class="small" style="text-align:left;margin:6px 0 0"></p><label data-i18n="box_label">Box Size (in)</label><div class="row"><input id="len" type="number" value="12" oninput="renderWeight()"><input id="wid" type="number" value="10" oninput="renderWeight()"><input id="hei" type="number" value="6" oninput="renderWeight()"></div><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:20px"><span class="live-dot"></span><b data-i18n="live_title">Live price update when you change box size</b> - <span data-i18n="live_sub">watch the price change live.</span><br><span data-i18n="billable">Billable:</span> <b id="billable">-</b> • <span data-i18n="dim_label">Dim:</span> <span id="dim">-</span> • <span data-i18n="starting_label">Starting at</span> <b id="starting" style="font-size:22px">-</b><br><span id="liveStatus" class="small">Type a new box size to update rates instantly.</span></div><div id="rateList"></div><p id="shipMsg" class="small" style="color:#991b1b"></p><button class="big-btn" id="ratesBtn" onclick="showRates()" data-i18n="get_rates">Get Live Rates →</button></div></div>
 <div id="page-checkout" class="hidden"><div class="box" style="max-width:520px"><h2 style="margin:0;font-size:32px" data-i18n="checkout_title">Checkout</h2><p style="color:#475569;margin:8px 0 0" data-i18n="checkout_sub">Enter your card to buy this label. Guest checkout works.</p><div id="coSummary" class="co-summary"></div><div id="guestEmailWrap"><label data-i18n="email_label">Email For Label</label><input id="coEmail" placeholder="you@email.com - we send your label here" data-i18n-ph="ph_email_label"></div><label data-i18n="card_name">Cardholder Name</label><input id="coCardName" placeholder="Name on card" autocomplete="cc-name" data-i18n-ph="ph_card_name"><label>Card — via Stripe</label><div id="checkout-card-element" style="border:2px solid #0f172a;border-radius:12px;padding:14px;background:#fff"></div><div id="checkout-card-errors" style="color:#dc2626;font-size:13px;margin-top:6px"></div><div class="small" style="text-align:left;margin-top:6px;color:#991b1b;font-weight:700">No prepaid cards accepted. Credit / debit only.</div><label data-i18n="billing_zip">Billing ZIP</label><input id="coZip" placeholder="91401" inputmode="numeric" autocomplete="postal-code"><button class="big-btn" id="payBtn" onclick="processPayment()" data-i18n="pay_btn">Pay →</button><div class="secure-line" data-i18n="secure">🔒 Secure checkout • Card info is not saved on this device</div><p id="coMsg" class="small" style="color:#991b1b"></p><p class="small" data-i18n="test_note">Live mode - real card is charged via Stripe. Payout goes to Chase. Billing ZIP must match card.</p><button class="btn2" style="width:100%;margin-top:12px" onclick="go('ship')" data-i18n="back_rates">← Back to Rates</button></div></div>
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
+<div id="page-settings" class="hidden"><div style="max-width:720px;margin:40px auto"><h2 style="font-size:32px;margin:0">Settings</h2><p style="color:#475569">Your 67ship account.</p><div class="card"><b>Account</b><p class="small" id="settingsAccount">Not logged in</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn2" onclick="go('ship')">Back to Ship →</button></div></div><div class="card" style="margin-top:16px"><b>Language</b><p class="small">English / Spanish is at the very top of the site.</p><div style="display:flex;gap:10px;margin-top:10px"><button class="btn2" onclick="setLang('en')">English</button><button class="btn2" onclick="setLang('es')">Español</button></div></div><div class="card" style="margin-top:16px"><b>Owner View</b><p class="small" id="settingsOwner">Owner view shows My Cost. Customer view shows Guest / Member prices.</p><button class="btn2" style="margin-top:10px" onclick="toggleOwnerView()">Toggle Owner View</button></div></div></div>
+<div id="page-support" class="hidden"><div style="max-width:720px;margin:40px auto"><h2 style="font-size:32px;margin:0">Support</h2><p style="color:#475569">Need help with a label?</p><div class="card"><b>Contact 67ship</b><p>Email: sales@67ship.com<br>We reply from Wesley Claggett.</p><p class="small" style="margin-top:10px">Tell us: your tracking / shipment date, the From ZIP and To ZIP, and what the rate page showed. We will check the live carrier rate.</p><button class="btn2" style="margin-top:12px" onclick="go('ship')">Back to Ship →</button></div><div class="card" style="margin-top:16px"><b>Quick help</b><p class="small">• Rates come from the live carrier API via the server.<br>• Guest = 10% off retail. Member = 31% off retail.<br>• No prepaid cards. Credit / debit only.<br>• Billing ZIP must match the card.</p></div></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
 <footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.9.4 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive</small></footer>
@@ -316,7 +383,40 @@ function getInsuranceText(carrier, service){ let amt=getInsurance(carrier, servi
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
 function formatEta(eta){ if(!eta) return 'Estimated delivery -'; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; let daysEs=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']; let useDays = currentLang==='es' ? daysEs : days; if(currentLang==='es') return 'Entrega estimada <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' a las 6:00 PM</b> si se envía el '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); return 'Estimated delivery <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' by 6:00 PM</b> if shipped on '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); } return 'Estimated delivery <b>'+eta+'</b>'; }
 function updatePriceToggleUI(){let txt=document.getElementById('priceToggleText'); let btn=document.getElementById('priceToggleBtn'); if(!txt) return; if(showMember){ txt.textContent=t('member_prices'); if(btn) btn.textContent=t('show_guest'); } else { txt.textContent=t('guest_prices'); if(btn) btn.textContent=t('show_member'); }}
-function go(p){['home','signup','login','dash','ship','shipments','api','checkout'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); if(p==='checkout'){ let em=document.getElementById('coEmail'); if(em && user && user.email){ em.value=user.email; } } window.scrollTo(0,0); updateTop();}
+function go(p){
+  // Rates is a sidebar shortcut - same Ship page, scrolled to live rates
+  if(p==='rates'){ p='ship'; window._goRatesScroll=true; }
+  else { window._goRatesScroll=false; }
+  ['home','signup','login','dash','ship','shipments','api','checkout','settings','support'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);});
+  if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='settings')renderSettings(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates); if(window._goRatesScroll){ setTimeout(()=>{ let rl=document.getElementById('rateList'); if(rl) rl.scrollIntoView({behavior:'smooth'}); }, 350); }} if(p==='api')checkApi(); if(p==='checkout'){ let em=document.getElementById('coEmail'); if(em && user && user.email){ em.value=user.email; } } window.scrollTo(0,0); updateTop(); updateSidebar(p);
+}
+function sidebarGo(p){
+  if(p==='rates'){ go('rates'); return; }
+  if(p==='shipments'){ go('shipments'); return; }
+  go(p);
+}
+function updateSidebar(p){ window._lastPage=p;
+  let show = !!user && ['dash','ship','shipments','api','checkout','settings','support'].includes(p);
+  document.body.classList.toggle('has-sidebar', show);
+  // Active highlight: Ship page highlights Ship, Reports highlights Reports (shipments)
+  let active = p;
+  if(p==='ship' && window._goRatesScroll) active='rates';
+  document.querySelectorAll('.side-link').forEach(el=>{ el.classList.toggle('active', el.getAttribute('data-side')===active); });
+  let colBtn = document.querySelector('.side-collapse');
+  if(colBtn){ let isCol = document.body.classList.contains('sidebar-collapsed'); colBtn.innerHTML = '<span class="arrow">'+(isCol?'→':'◀')+'</span><span class="lbl">'+(isCol?'Expand':'Collapse')+'</span>'; }
+}
+function toggleSidebar(){
+  document.body.classList.toggle('sidebar-collapsed');
+  updateSidebar(window._lastPage||'dash');
+}
+function renderSettings(){
+  let el=document.getElementById('settingsAccount'); if(!el) return;
+  if(!user){ el.textContent='Not logged in - create a free account to get Member prices.'; return; }
+  el.innerHTML='Name: '+(user.name||'')+'<br>Email: '+(user.email||'')+'<br>Price: '+(showMember?'Member - 31% off retail':'Guest - 10% off retail')+(user.isOwner?' <br>Owner account':'');
+  let o=document.getElementById('settingsOwner'); if(o) o.textContent='Owner view is '+(ownerView?'ON - showing My Cost':'OFF - showing customer prices')+'.';
+}
+// Keep track of last page for collapse button
+(function(){ let _origGo = go; window._goWrap = _origGo; })();
 function updateBanners(){let ob=document.getElementById('ownerBanner'); let cb=document.getElementById('customerBanner'); let nb=document.getElementById('normalBanner'); if(!ob) return; if(isShowingOwnerPrice()){ ob.classList.remove('hidden'); cb.classList.add('hidden'); nb.classList.add('hidden'); } else if(isOwnerUser() && !ownerView){ ob.classList.add('hidden'); cb.classList.remove('hidden'); nb.classList.add('hidden'); } else { ob.classList.add('hidden'); cb.classList.add('hidden'); nb.classList.remove('hidden'); } updateOwnerTestBtn(); updatePriceToggleUI();}
 function updateOwnerTestBtn(){let wrap=document.getElementById('ownerTestWrap'); let shipBtn=document.getElementById('ownerTestBtn'); if(isOwnerUser()){ if(wrap) wrap.classList.remove('hidden'); if(shipBtn){ shipBtn.textContent = 'Owner'; shipBtn.style.background = ownerView ? '#0f172a' : '#fff'; shipBtn.style.color = ownerView ? '#fff' : '#0f172a'; } } else { if(wrap) wrap.classList.add('hidden'); }}
 function toggleOwnerView(){ if(!isOwnerUser()) return; ownerView = !ownerView; updateBanners(); updateTierBadge(); updateTop(); if(lastRates.length) drawRates(lastRates); else { let shipPage=document.getElementById('page-ship'); if(shipPage && !shipPage.classList.contains('hidden')) showRates(); } }
@@ -329,7 +429,7 @@ function loginFromHome(){let e=document.getElementById('homeEmail').value.trim()
 function googleLogin(){ let msg=document.getElementById('homeLoginMsg'); if(msg) msg.textContent = currentLang==='es' ? 'Google login viene pronto - por ahora usa correo y contraseña.' : 'Google login coming soon - for now use email + password.'; let msg2=document.getElementById('liMsg'); if(msg2) msg2.textContent = currentLang==='es' ? 'Google login viene pronto.' : 'Google login coming soon.'; }
 function googleSignup(){ let msg=document.getElementById('suMsg'); if(msg) msg.textContent = currentLang==='es' ? 'Google signup viene pronto - por ahora usa nombre, correo y contraseña.' : 'Google signup coming soon - for now use name, email + password.'; }
 function forgotPass(){ alert(currentLang==='es' ? '¿Olvidaste tu contraseña? Por ahora crea una cuenta nueva con el mismo correo.' : 'Forgot password? For now create a new account with the same email.'); }
-function logout(){user=null; ownerView=false; showMember=false; lastRates=[]; lastKey=''; localStorage.removeItem('u67'); go('home');}
+function logout(){ document.body.classList.remove("has-sidebar"); document.body.classList.remove("sidebar-collapsed");user=null; ownerView=false; showMember=false; lastRates=[]; lastKey=''; localStorage.removeItem('u67'); go('home');}
 function renderDash(){if(!user){go('login');return;} document.getElementById('dashName').textContent=user.name.split(' ')[0]; let badge=document.getElementById('dashBadge'); if(badge){ if(user.isOwner){ badge.innerHTML='<span style="font-size:14px;background:#0f172a;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800">Owner</span>'; } else { badge.innerHTML='<span style="font-size:14px">Member</span>'; } } let sc=document.getElementById('shipCount'); if(sc){ if(currentLang==='es') sc.textContent=ships.length+' envío'+(ships.length===1?'':'s'); else sc.textContent=ships.length+' shipment'+(ships.length===1?'':'s'); } checkApi();}
 async function checkApi(){try{let r=await fetch('/api/status'); let j=await r.json(); let src=document.getElementById('rateSource'); let st=document.getElementById('apiStatus'); if(j.configured){if(src){src.textContent= currentLang==='es' ? 'API EN VIVO CONECTADA (servidor)' : 'LIVE API CONNECTED (server)'; src.className='badge';} if(st) st.textContent= currentLang==='es' ? 'API conectada en servidor' : 'API connected on server';} else {if(src){src.textContent= currentLang==='es' ? 'SIN CLAVE API - NO HABRÁ TARIFAS' : 'NO API KEY - NO RATES WILL SHOW'; src.className='badge badge-off';} if(st) st.textContent= currentLang==='es' ? 'Aún no hay clave API en servidor' : 'No API key on server yet';}}catch(e){}}
 async function loadGoogleKey(){ try{ let r=await fetch('/api/config'); let j=await r.json(); GOOGLE_API_KEY=j.googleApiKey||''; if(GOOGLE_API_KEY){ setupAddressAutocomplete(); } }catch(e){} }
@@ -672,7 +772,12 @@ async function getFedExRetail(incoming){
     let pad2 = n => String(n).padStart(2,'0');
     let off = -shipDate.getTimezoneOffset(); let sign = off>=0?'+':'-'; let oh=pad2(Math.floor(Math.abs(off)/60)); let om=pad2(Math.abs(off)%60);
     let shipTs = shipDate.getFullYear()+'-'+pad2(shipDate.getMonth()+1)+'-'+pad2(shipDate.getDate())+'T'+pad2(shipDate.getHours())+':'+pad2(shipDate.getMinutes())+':00'+sign+oh+':'+om;
-    let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
+    // FIX: If user picked a FedEx box (FedEx Large Box, etc.), tell FedEx the packaging + One Rate flag.
+    // Old code never sent packagingType, so FedEx always returned weight-based rates even for One Rate boxes.
+    let fedexPkgMap = { fedex_env:'FEDEX_ENVELOPE', fedex_pak:'FEDEX_PAK', fedex_small:'FEDEX_SMALL_BOX', fedex_medium:'FEDEX_MEDIUM_BOX', fedex_large:'FEDEX_LARGE_BOX', fedex_xlarge:'FEDEX_EXTRA_LARGE_BOX', fedex_tube:'FEDEX_TUBE' };
+    let fedexPkg = fedexPkgMap[String(incoming.package_type||'')] || '';
+    let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST','ACCOUNT'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
+    if(fedexPkg){ baseShip.packagingType = fedexPkg; baseShip.shipmentSpecialServices = { specialServiceTypes:['FEDEX_ONE_RATE'] }; }
     let body = { requestedShipment:{ ...baseShip, shipTimestamp: shipTs } };
     if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
     let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
@@ -689,7 +794,20 @@ async function getFedExRetail(incoming){
       // v20.9.4 - old code picked first LIST detail even if its charge was $0, so retail became $0. Pick first LIST with price>0, else first ANY with price>0.
       let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; return Number(det.totalNetCharge||det.totalNetChargeWithDutiesAndTaxes||det.totalNetFedExCharge||det.totalCharge||det.netCharge||det.totalBaseCharge||0); };
       let pick = null;
-      for(let r of rated){ let rt = (r.shipmentRateDetail && r.shipmentRateDetail.rateType) || r.rateType || ''; if(String(rt).toUpperCase().includes('LIST') && priceOf(r)>0){ pick = r; break; } }
+      // FIX: FedEx returns BOTH ACCOUNT and LIST details when you ask for LIST.
+      // Old code picked the first detail whose shipmentRateDetail.rateType contained LIST,
+      // even if the outer rateType was ACCOUNT - so it could pull the discounted account rate ($56.44) as 'retail'.
+      // Now: require BOTH outer and inner rateType to be LIST, and reject any ACCOUNT.
+      let isListDetail = (r)=>{
+        let outer = String(r.rateType||'').toUpperCase();
+        let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
+        let combined = outer + ' ' + inner;
+        if(combined.includes('ACCOUNT')) return false;
+        return combined.includes('LIST');
+      };
+      for(let r of rated){ if(isListDetail(r) && priceOf(r)>0){ pick = r; break; } }
+      // Fallback: if FedEx only returned one detail with no rateType labels, use it only if it is the ONLY detail
+      if(!pick && rated.length===1 && priceOf(rated[0])>0){ pick = rated[0]; }
       if(!pick) for(let r of rated){ if(priceOf(r)>0){ pick = r; break; } }
       if(!pick) pick = rated[0] || null;
       if(!pick) continue;
@@ -724,8 +842,21 @@ async function getFedExRetail(incoming){
 function findFedExRetailFor(warpService, fedexList){
   if(!fedexList || !fedexList.length) return 0;
   let ws = normStr(warpService);
-  // v20.9 - One Rate DOES have retail: FedEx list price for that box. Do NOT return 0.
-  if(ws.includes('onerate')){ let m2 = fedexList.find(x=> x.rawService==='FEDEX_EXPRESS_SAVER' || x.rawService==='FEDEX_2_DAY'); if(m2 && m2.retail>0) return m2.retail; return 0; }
+  // FIX: One Rate must use the ACTUAL service's LIST retail, not a fallback.
+  // Old code returned Express Saver / 2Day retail for EVERY One Rate box,
+  // so 2Day AM One Rate, Priority Overnight One Rate, etc. all showed the same $56.44.
+  // Now: parse the real service first, then fall back only if that service is missing.
+  if(ws.includes('onerate')){
+    let wantOne = '';
+    if(ws.includes('2dayam')) wantOne='FEDEX_2_DAY_AM';
+    else if(ws.includes('2day')) wantOne='FEDEX_2_DAY';
+    else if(ws.includes('expresssaver')) wantOne='FEDEX_EXPRESS_SAVER';
+    else if(ws.includes('priorityovernight')) wantOne='FEDEX_PRIORITY_OVERNIGHT';
+    else if(ws.includes('standardovernight')) wantOne='FEDEX_STANDARD_OVERNIGHT';
+    else if(ws.includes('firstovernight')) wantOne='FEDEX_FIRST_OVERNIGHT';
+    if(wantOne){ let m1 = fedexList.find(x=> x.rawService===wantOne); if(m1 && m1.retail>0) return m1.retail; }
+    let m2 = fedexList.find(x=> x.rawService==='FEDEX_EXPRESS_SAVER' || x.rawService==='FEDEX_2_DAY'); if(m2 && m2.retail>0) return m2.retail; return 0;
+  }
   let want = '';
   if(ws.includes('homedelivery')) want='FEDEX_HOME_DELIVERY';
   else if(ws.includes('expresssaver')) want='FEDEX_EXPRESS_SAVER';
