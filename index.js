@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-FIX + MOBILE-TOPBAR - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -274,6 +274,30 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   body.has-sidebar .side-collapse{padding:8px 2px;gap:2px}
   body.has-sidebar .side-logo{justify-content:center;padding:6px 0 14px}
 }
+
+/* ---- MOBILE TOP BAR - like Pirate Ship phone screenshot ---- */
+#mobile-top{display:none}
+#mobile-backdrop{display:none}
+@media(max-width:820px){
+  body.has-sidebar #mobile-top{display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff;padding:10px 16px;position:sticky;top:0;z-index:60}
+  body.has-sidebar .m-67{width:52px;height:44px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:900;font-size:26px;letter-spacing:-1px}
+  body.has-sidebar .m-hamburger{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:8px}
+  body.has-sidebar .m-hamburger span{display:block;width:30px;height:3px;background:#fff;border-radius:2px}
+  /* Sidebar becomes a slide-in drawer on phones, not a fixed strip */
+  body.has-sidebar #sidebar{transform:translateX(-110%);transition:transform .25s ease;width:232px;padding:14px 10px 12px;box-shadow:0 0 30px rgba(0,0,0,.25)}
+  body.has-sidebar.mobile-menu-open #sidebar{transform:translateX(0)}
+  body.has-sidebar main{margin-left:0}
+  body.has-sidebar .lang-bar{margin-left:0}
+  body.has-sidebar #mobile-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45;display:none}
+  body.has-sidebar.mobile-menu-open #mobile-backdrop{display:block}
+  /* In drawer, show full labels again */
+  body.has-sidebar #sidebar .side-link{justify-content:flex-start;padding:12px 12px}
+  body.has-sidebar #sidebar .side-link .lbl{display:inline}
+  body.has-sidebar #sidebar .side-collapse{padding:10px 12px;gap:10px;font-size:13px;border:1.5px solid #e2e8f0;background:#f8fafc;justify-content:center}
+  body.has-sidebar #sidebar .side-collapse .lbl{display:inline;font-size:13px}
+  body.has-sidebar #sidebar .side-logo{justify-content:center}
+  body.has-sidebar #sidebar .side-logo-mark{width:92px;height:80px;font-size:46px;border-radius:18px}
+}
 </style>
 </head>
 <body>
@@ -293,6 +317,8 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   <div class="side-bottom"><button class="side-help" onclick="go('support')" title="Support">💬</button></div>
 </div>
 
+<div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
+<div id="mobile-backdrop" onclick="toggleMobileMenu()"></div>
 <div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
 <header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><nav class="nav"><a href="#" onclick="go('ship');return false">Rates</a><a href="#" onclick="go('home');return false">Features</a><a href="#" onclick="go('api');return false">API Test</a></nav><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
 <main>
@@ -385,9 +411,12 @@ function go(p){
   // Rates is a sidebar shortcut - same Ship page, scrolled to live rates
   if(p==='rates'){ p='ship'; window._goRatesScroll=true; }
   else { window._goRatesScroll=false; }
+  closeMobileMenu();
   ['home','signup','login','dash','ship','shipments','api','checkout','settings','support'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);});
   if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='settings')renderSettings(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates); if(window._goRatesScroll){ setTimeout(()=>{ let rl=document.getElementById('rateList'); if(rl) rl.scrollIntoView({behavior:'smooth'}); }, 350); }} if(p==='api')checkApi(); if(p==='checkout'){ let em=document.getElementById('coEmail'); if(em && user && user.email){ em.value=user.email; } } window.scrollTo(0,0); updateTop(); updateSidebar(p);
 }
+function toggleMobileMenu(){ document.body.classList.toggle('mobile-menu-open'); }
+function closeMobileMenu(){ document.body.classList.remove('mobile-menu-open'); }
 function sidebarGo(p){
   if(p==='rates'){ go('rates'); return; }
   if(p==='shipments'){ go('shipments'); return; }
