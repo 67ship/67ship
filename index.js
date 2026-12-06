@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-FIX + MOBILE-TOPBAR - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-ALIGN - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -58,8 +58,8 @@ const html = `<!DOCTYPE html>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#0f172a}
 a{color:inherit}
-.lang-bar{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:6px 16px}
-.lang-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:#334155}
+.lang-bar{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:6px 0}
+.lang-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:#334155;padding:0 16px;box-sizing:border-box}
 .lang-btn{border:1.5px solid #0f172a;background:#fff;padding:4px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;color:#0f172a}
 .lang-btn.active{background:#0f172a;color:#fff}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(226,232,240,.6)}
