@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v21.4 STRIPE + LABELS - NO PREPAID - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -273,7 +273,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v21.4 STRIPE + LABELS - NO PREPAID - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive</small></footer>
 <script>
 let K1 = String.fromCharCode(85,80,83);
 let K2 = String.fromCharCode(70,101,100,69,120);
@@ -320,7 +320,7 @@ function getInsuranceText(carrier, service){ let amt=getInsurance(carrier, servi
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
 function formatEta(eta){ if(!eta) return 'Estimated delivery -'; let m=eta.match(/(\\d{4})-(\\d{2})-(\\d{2})/); if(m){ let d=new Date(m[1],m[2]-1,m[3]); let days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; let daysEs=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']; let useDays = currentLang==='es' ? daysEs : days; if(currentLang==='es') return 'Entrega estimada <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' a las 6:00 PM</b> si se envía el '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); return 'Estimated delivery <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' by 6:00 PM</b> if shipped on '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); } return 'Estimated delivery <b>'+eta+'</b>'; }
 function updatePriceToggleUI(){let txt=document.getElementById('priceToggleText'); let btn=document.getElementById('priceToggleBtn'); if(!txt) return; if(showMember){ txt.textContent=t('member_prices'); if(btn) btn.textContent=t('show_guest'); } else { txt.textContent=t('guest_prices'); if(btn) btn.textContent=t('show_member'); }}
-function go(p){['home','signup','login','dash','ship','shipments','api','checkout'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); if(p==='checkout'){ let em=document.getElementById('coEmail'); if(em && user && user.email){ em.value=user.email; } } window.scrollTo(0,0); updateTop();}
+function go(p){['home','signup','login','dash','ship','shipments','api','checkout'].forEach(x=>{let el=document.getElementById('page-'+x); if(el) el.classList.toggle('hidden',x!==p);}); if(p==='dash')renderDash(); if(p==='shipments')renderShips(); if(p==='ship'){checkApi(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); if(!lastRates.length) showRates(); else drawRates(lastRates);} if(p==='api')checkApi(); if(p==='checkout'){ if(typeof window.mountStripeCard==='function') window.mountStripeCard(); let em=document.getElementById('coEmail'); if(em && user && user.email){ em.value=user.email; } } window.scrollTo(0,0); updateTop();}
 function updateBanners(){let ob=document.getElementById('ownerBanner'); let cb=document.getElementById('customerBanner'); let nb=document.getElementById('normalBanner'); if(!ob) return; if(isShowingOwnerPrice()){ ob.classList.remove('hidden'); cb.classList.add('hidden'); nb.classList.add('hidden'); } else if(isOwnerUser() && !ownerView){ ob.classList.add('hidden'); cb.classList.remove('hidden'); nb.classList.add('hidden'); } else { ob.classList.add('hidden'); cb.classList.add('hidden'); nb.classList.remove('hidden'); } updateOwnerTestBtn(); updatePriceToggleUI();}
 function updateOwnerTestBtn(){let wrap=document.getElementById('ownerTestWrap'); let shipBtn=document.getElementById('ownerTestBtn'); if(isOwnerUser()){ if(wrap) wrap.classList.remove('hidden'); if(shipBtn){ shipBtn.textContent = 'Owner'; shipBtn.style.background = ownerView ? '#0f172a' : '#fff'; shipBtn.style.color = ownerView ? '#fff' : '#0f172a'; } } else { if(wrap) wrap.classList.add('hidden'); }}
 function toggleOwnerView(){ if(!isOwnerUser()) return; ownerView = !ownerView; updateBanners(); updateTierBadge(); updateTop(); if(lastRates.length) drawRates(lastRates); else { let shipPage=document.getElementById('page-ship'); if(shipPage && !shipPage.classList.contains('hidden')) showRates(); } }
@@ -430,7 +430,7 @@ function drawRates(warpRates){
   let cards = rows.map((r)=>{
     let retailTxt = r.hasRetail ? '$'+r.retail.toFixed(2)+' Retail' : 'Retail — (no retail from carrier API)';
     let retailClass = r.hasRetail ? '' : ' style="color:#dc2626;font-weight:800"';
-    return '<div class="ps-card"><div class="ps-top"><b>'+r.carrier+' — '+r.service+'</b></div><div class="ps-meta">'+formatEta(r.eta)+'</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">MY COST (WARP)</div><div style="font-size:22px;font-weight:900">$'+r.warpCost.toFixed(2)+'</div></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">RETAIL (CARRIER DIRECT)</div><div style="font-size:22px;font-weight:900"'+retailClass+'>'+retailTxt+'</div></div></div></div>';
+    return '<div class="ps-card"><div class="ps-top"><b>'+r.carrier+' — '+r.service+'</b></div><div class="ps-meta">'+formatEta(r.eta)+'</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">MY COST (WARP)</div><div style="font-size:22px;font-weight:900">$'+r.warpCost.toFixed(2)+'</div></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">RETAIL (CARRIER DIRECT)</div><div style="font-size:22px;font-weight:900"'+retailClass+'>'+retailTxt+'</div></div></div><button class="btn" style="margin-top:12px;width:100%" onclick="buyLabel('+r.retail.toFixed(2)+',\''+r.carrier+'\',\''+r.service.replace(/\'/g,"\\'")+'\',false)">Buy This Label — $'+r.retail.toFixed(2)+' Retail →</button></div>';
   }).join('');
   let firstRetail = rows.find(x=>x.hasRetail);
   document.getElementById('starting').textContent = firstRetail ? '$'+firstRetail.retail.toFixed(2)+' retail' : '-';
@@ -472,7 +472,7 @@ function openCheckout(price,carrier,service,isPickup){
   if(msg) msg.textContent='';
   let em=document.getElementById('coEmail');
   if(em && user && user.email && !em.value) em.value=user.email;
-  go('checkout');
+  go('checkout'); if(typeof window.mountStripeCard==='function') setTimeout(window.mountStripeCard, 50);
 }
 function processPayment(){
   let msg=document.getElementById('coMsg');
@@ -495,29 +495,21 @@ function getLabelForShipment(pid){ alert('Label for this Paid shipment: Stripe p
 function renderShips(){let el=document.getElementById('shipList'); if(!ships.length){el.innerHTML='<div class="card">'+t('shipments_empty')+'</div>'; return;} el.innerHTML=ships.map(s=>{ let c; if(s.carrier){ c={carrier:s.carrier, service:s.service||'Parcel', isPickup:!!s.isPickup}; } else { c=cleanService(s.service||s.to||''); } let name = c.carrier===K3 ? c.service : c.carrier+' '+c.service; let fromTxt = s.fromName ? s.fromName+' - '+s.fromCity+', '+s.fromState : (s.fromZip||''); let toTxt = s.toName ? s.toName+' - '+s.toCity+', '+s.toState : (s.to||'Package'); return '<div class="ship-row"><div class="ship-left">'+carrierLogo(c.carrier)+'<div><b>'+toTxt+'</b><div style="margin-top:4px">'+(s.status==='PAID' ? '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">PAID via Stripe</span> <button class="btn2" style="padding:4px 10px;font-size:12px;margin-left:6px" onclick="getLabelForShipment(\''+(s.stripePaymentId||'')+'\')">Get Label →</button>' : '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">UNPAID</span>')+'</div><div style="color:#475569">'+name+(c.isPickup?' <span class="pickup-tag">Pickup</span>':'')+' • '+s.date+'</div><div style="color:#64748b;font-size:13px">'+t('from_label')+' '+fromTxt+'</div></div></div><b>$'+Number(s.price).toFixed(2)+'</b></div>';}).join('');}
 async function testApi(){let out=document.getElementById('apiOut'); out.textContent='Asking server…'; try{let r=await fetch('/api/status'); let j=await r.json(); out.textContent=JSON.stringify(j,null,2);}catch(e){out.textContent='ERROR: '+e.message;}}
 ['fromName','fromAddr','fromApt','fromCity','fromState','fromZip','toName','toAddr','toCity','toState','toZip','lbs','oz','len','wid','hei'].forEach(id=>{let el=document.getElementById(id); if(el){el.addEventListener('input',scheduleLiveUpdate); el.addEventListener('change',scheduleLiveUpdate);}});
+window.addEventListener('error', function(e){ let m=document.getElementById('coMsg'); if(m && e && e.message) m.textContent='Page error: '+e.message+' - reload page.'; console.log('PAGE ERROR', e.message); });
 updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); updateOwnerTestBtn(); setLang(currentLang);
 </script>
 
-<!-- STRIPE CHECKOUT v21.1 - Card -> Stripe -> Chase -->
-<div class="card" id="stripeCard" style="display:none">
-  <h3 style="margin:0 0 8px">💳 Pay with Card — Stripe → Chase</h3>
-  <div class="small">Guest + Member checkout. Trusted / in-person can also use Chase tap on your phone. Card is charged by Stripe, payout goes to Chase ending in 8556 on Daily schedule.</div>
-  <div style="margin-top:10px"><label>Card</label><div id="card-element" style="border:1px solid #ccc;border-radius:8px;padding:10px;background:#fff"></div><div id="card-errors" style="color:#dc2626;font-size:13px;margin-top:6px"></div></div>
-  <div style="display:flex;gap:8px;margin-top:10px"><input id="stripeBillingZip" placeholder="Billing ZIP (AVS check)" style="flex:1"><input id="stripeAmount" placeholder="Amount $ - from selected rate" style="flex:1"></div>
-  <div class="small" style="margin-top:6px">AVS check: Stripe checks if Billing ZIP matches the card. If AVS says mismatch, label is NOT created. Fill Billing ZIP exactly as on card statement.</div>
-  <button id="stripePayBtn" style="margin-top:10px;width:100%;padding:12px;border-radius:10px;background:#0ea5e9;color:#fff;border:0;font-weight:800">Pay with Card via Stripe</button>
-  <div id="stripeStatus" class="small" style="margin-top:8px"></div>
-</div>
 <script src="https://js.stripe.com/v3/"></script>
 <script>
 (async function(){
   try{
     const cfg = await fetch('/api/stripe-config').then(r=>r.json());
-    if(!cfg.publishableKey){ document.getElementById('stripeStatus').textContent='Stripe not configured yet - add STRIPE_PUBLISHABLE_KEY + STRIPE_SECRET_KEY in Render.'; return; }
+    if(!cfg.publishableKey){ let _ss=document.getElementById('stripeStatus'); if(_ss) _ss.textContent='Stripe not configured yet - add STRIPE_PUBLISHABLE_KEY + STRIPE_SECRET_KEY in Render.'; return; }
     const stripe = Stripe(cfg.publishableKey);
     const elements = stripe.elements();
     const card = elements.create('card', { hidePostalCode:true });
-    card.mount('#checkout-card-element');
+    window._stripeCardObj = card; window._stripeElements = elements; window._stripeReady = false;
+    window.mountStripeCard = function(){ try{ let el=document.getElementById('checkout-card-element'); if(el && !window._stripeReady){ card.mount('#checkout-card-element'); window._stripeReady=true; } }catch(e){ console.log('Stripe mount retry later', e.message); } };
     window._stripeCard = card; window._stripeObj = stripe;
     card.on('change', e=>{ let _ce=document.getElementById('checkout-card-errors'); if(_ce) _ce.textContent = e.error ? e.error.message : ''; });
     window.doStripePay = async ()=>{
@@ -531,6 +523,7 @@ updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); upd
       const pi = await fetch('/api/create-payment-intent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:amt, service:'67ship label', billingZip:zip})}).then(r=>r.json());
       if(pi.error){ if(msgEl) msgEl.textContent='Stripe error: '+pi.error; let _b=document.getElementById('payBtn'); if(_b){ _b.disabled=false; _b.textContent='Pay $'+amt.toFixed(2)+' →'; } return; }
       // NO PREPAID - check funding BEFORE charging. Prepaid = blocked, no PaymentIntent confirmed.
+      if(!window._stripeReady){ if(typeof window.mountStripeCard==='function') window.mountStripeCard(); if(msgEl) msgEl.textContent='Card box still loading - tap Pay again in a second.'; let _br=document.getElementById('payBtn'); if(_br){ _br.disabled=false; _br.textContent='Pay $'+amt.toFixed(2)+' →'; } return; }
       const pm = await stripe.createPaymentMethod({ type:'card', card:card, billing_details:{ address:{ postal_code: zip } } });
       if(pm.error){ if(msgEl) msgEl.textContent='Card error: '+pm.error.message; let _b0=document.getElementById('payBtn'); if(_b0){ _b0.disabled=false; _b0.textContent='Pay $'+amt.toFixed(2)+' →'; } return; }
       const funding = (pm.paymentMethod && pm.paymentMethod.card && pm.paymentMethod.card.funding) || '';
@@ -541,7 +534,7 @@ updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); upd
       try{ let po = window.pendingOrder || pendingOrder; if(po){ po.stripePaymentId=res.paymentIntent.id; po.status='PAID'; po.paidAt=new Date().toISOString(); let _ships=JSON.parse(localStorage.getItem('s67')||'[]'); _ships.unshift(po); localStorage.setItem('s67', JSON.stringify(_ships)); window.pendingOrder=null; pendingOrder=null; } }catch(e){}
       setTimeout(()=>{ if(typeof go==='function') go('shipments'); }, 800);
     };
-  }catch(e){ const s=document.getElementById('stripeStatus'); if(s) s.textContent='Stripe load error: '+e.message; }
+  }catch(e){ console.log('Stripe init failed, buttons still work:', e.message); }
 })();
 </script>
 
@@ -769,31 +762,31 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID - My Cost + Retail Only' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - My Cost + Retail Only' }));
     return;
   }
     if(req.url.startsWith('/api/usps-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX' })); return;
   }
   if(req.url.startsWith('/api/fedex-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let fedex = await getFedExRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, fedex: fedex, build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, fedex: fedex, build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX' })); return;
   }
   if(req.url.startsWith('/api/warp-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6), from_city: q.from_city||'', from_state: q.from_state||'', to_city: q.to_city||'', to_state: q.to_state||'' };
     let warp = await getWARPQuote(incoming);
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, warp: warp, usps_retail: usps.list || [], build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, warp: warp, usps_retail: usps.list || [], build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX' })); return;
   }
 if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasFedEx: !!(FEDEX_CLIENT_ID && FEDEX_CLIENT_SECRET), hasFedExAccount: !!FEDEX_ACCOUNT_NUMBER, hasUPS: !!(UPS_CLIENT_ID && UPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive', note: 'Cost only. USPS + FedEx RETAIL direct. No EasyPost. Owner sees cost + retail + true profit.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasFedEx: !!(FEDEX_CLIENT_ID && FEDEX_CLIENT_SECRET), hasFedExAccount: !!FEDEX_ACCOUNT_NUMBER, hasUPS: !!(UPS_CLIENT_ID && UPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive', note: 'Cost only. USPS + FedEx RETAIL direct. No EasyPost. Owner sees cost + retail + true profit.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -859,7 +852,7 @@ if (req.url === '/api/status') {
         if (rates.length) {
           res.end(JSON.stringify({ rates: rates, retail_source: 'usps + fedex RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, fedex_retail_count: fedexList.filter(x=>x.hasRetail).length, ups_retail_count: upsList.filter(x=>x.hasRetail).length, fedex_status: fedex.status || null, fedex_error: fedex.error || null, usps_status: usps.status || null, usps_error: usps.error || null, ups_status: ups.status || null, ups_error: ups.error || null, warp_status: r.status, lock_in: true }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v21.4 STRIPE + LABELS - NO PREPAID - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -871,4 +864,4 @@ if (req.url === '/api/status') {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v21.4 STRIPE + LABELS - NO PREPAID - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v21.4.2 STRIPE + LABELS - NO PREPAID - BUTTONS FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive listening on ' + PORT));
