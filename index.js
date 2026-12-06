@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-ALIGN - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + HEADER-TAGLINE - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -298,6 +298,11 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   body.has-sidebar #sidebar .side-logo{justify-content:center}
   body.has-sidebar #sidebar .side-logo-mark{width:92px;height:80px;font-size:46px;border-radius:18px}
 }
+
+.header-tagline{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25;gap:1px;flex:1;padding:0 12px}
+.header-tagline b{font-size:16px;color:#0f172a}
+.header-tagline span{font-size:12.5px;color:#475569}
+@media(max-width:820px){ .header-tagline b{font-size:13px} .header-tagline span{font-size:10.5px} }
 </style>
 </head>
 <body>
@@ -320,7 +325,7 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
 <div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
 <div id="mobile-backdrop" onclick="toggleMobileMenu()"></div>
 <div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
-<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><nav class="nav"><a href="#" onclick="go('ship');return false">Rates</a><a href="#" onclick="go('home');return false">Features</a><a href="#" onclick="go('api');return false">API Test</a></nav><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
+<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><div class="header-tagline"><b>Ship Smart with 67ship</b><span>Log in to get your best deal price. Member = 31% off retail.</span></div><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
 <main>
 <div id="page-home">
 <div class="auth-hero">
