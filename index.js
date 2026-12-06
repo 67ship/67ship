@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-COLLAPSED-FIX - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -235,11 +235,8 @@ body.has-sidebar header{display:none}
 body.has-sidebar main{margin-left:232px}
 body.sidebar-collapsed #sidebar{width:68px;padding:14px 6px 12px}
 body.sidebar-collapsed main{margin-left:68px}
-.side-logo{display:flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer;padding:6px 8px 14px;border-bottom:1px solid #e2e8f0;margin-bottom:10px}
-.side-logo-mark{width:52px;height:48px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;font-size:26px;letter-spacing:-1px;box-shadow:0 6px 18px rgba(249,115,22,.35),inset 0 1.5px 0 rgba(255,255,255,.6);flex-shrink:0}
-.side-logo-word{font-weight:900;font-size:28px;color:#2563eb;letter-spacing:.5px;line-height:1}
-.side-logo-word small{display:block;font-size:11px;color:#64748b;letter-spacing:0;font-weight:700;margin-top:2px}
-body.sidebar-collapsed .side-logo-word{display:none}
+.side-logo{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer;padding:10px 8px 16px;border-bottom:1px solid #e2e8f0;margin-bottom:10px}
+.side-logo-mark{width:92px;height:80px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:18px;font-weight:900;font-size:46px;letter-spacing:-2px;box-shadow:0 6px 18px rgba(249,115,22,.35),inset 0 1.5px 0 rgba(255,255,255,.6);flex-shrink:0}
 body.sidebar-collapsed .side-logo{justify-content:center;padding:6px 0 14px}
 .side-nav{display:flex;flex-direction:column;gap:4px;flex:1}
 .side-link{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:12px;cursor:pointer;font-weight:700;font-size:15px;color:#334155;background:transparent;border:0;text-align:left;width:100%;box-sizing:border-box}
@@ -254,7 +251,6 @@ body.sidebar-collapsed .side-link .lbl{display:none}
 body.sidebar-collapsed #sidebar{width:64px;padding:14px 6px 10px}
 body.sidebar-collapsed main{margin-left:64px}
 body.sidebar-collapsed .side-logo{justify-content:center;padding:6px 0 14px}
-body.sidebar-collapsed .side-logo-word{display:none}
 body.sidebar-collapsed .side-logo-mark{width:44px;height:42px;font-size:22px;border-radius:12px}
 body.sidebar-collapsed .side-link{justify-content:center;padding:11px 0}
 body.sidebar-collapsed .side-link .lbl{display:none}
@@ -268,7 +264,6 @@ body.sidebar-collapsed .side-collapse .arrow{font-size:13px}
 @media(max-width:820px){
   body.has-sidebar main{margin-left:68px}
   body.has-sidebar #sidebar{width:68px;padding:14px 6px 12px}
-  body.has-sidebar .side-logo-word{display:none}
   body.has-sidebar .side-link{justify-content:center;padding:12px 0}
   body.has-sidebar .side-link .lbl{display:none}
   body.has-sidebar .side-collapse .lbl{display:inline;font-size:10px}
@@ -281,7 +276,6 @@ body.sidebar-collapsed .side-collapse .arrow{font-size:13px}
 <div id="sidebar">
   <div class="side-logo" onclick="go('dash')">
     <div class="side-logo-mark">67</div>
-    <div class="side-logo-word">ship<small>67ship.com</small></div>
   </div>
   <div class="side-nav">
     <button class="side-link" data-side="ship" onclick="sidebarGo('ship')"><span class="ico">📦</span><span class="lbl">Ship</span></button>
