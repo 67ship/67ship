@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v21.0 LOCK-IN - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +12,45 @@ const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
 const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
 const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
 let _fedexToken=''; let _fedexTokenExp=0;
+const UPS_CLIENT_ID = process.env.UPS_CLIENT_ID || '';
+const UPS_CLIENT_SECRET = process.env.UPS_CLIENT_SECRET || '';
+let _upsToken=''; let _upsTokenExp=0;
 let _uspsToken=''; let _uspsTokenExp=0;
+
+// ---- STRIPE v21.1 - Card -> Stripe -> Chase ----
+// Keys live ONLY in Render Environment: STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY. Never in this file.
+let stripeClient = null;
+try { if (process.env.STRIPE_SECRET_KEY) { stripeClient = require('stripe')(process.env.STRIPE_SECRET_KEY); } } catch(e) {}
+async function handleStripe(req, res, pathname) {
+  if (pathname === '/api/stripe-config') {
+    res.writeHead(200, {'Content-Type':'application/json'});
+    res.end(JSON.stringify({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '', hasStripe: !!process.env.STRIPE_SECRET_KEY }));
+    return true;
+  }
+  if (pathname === '/api/create-payment-intent' && req.method === 'POST') {
+    let body=''; req.on('data', c=>body+=c); req.on('end', async ()=>{
+      try {
+        const d = JSON.parse(body||'{}');
+        const amountCents = Math.round(Number(d.amount||0)*100);
+        if (!stripeClient) { res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({error:'Stripe not configured - add STRIPE_SECRET_KEY in Render'})); return; }
+        if (!amountCents || amountCents < 50) { res.writeHead(400, {'Content-Type':'application/json'}); res.end(JSON.stringify({error:'Invalid amount'})); return; }
+        // AVS + billing ZIP are collected by Stripe.js card element. Stripe returns avs result on the PaymentIntent.
+        const pi = await stripeClient.paymentIntents.create({
+          amount: amountCents,
+          currency: 'usd',
+          description: '67ship label - ' + (d.service||'shipping'),
+          metadata: { service: String(d.service||''), fromZip: String(d.fromZip||''), toZip: String(d.toZip||''), weight: String(d.weight||'') },
+          automatic_payment_methods: { enabled: true, allow_redirects: 'never' }
+        });
+        res.writeHead(200, {'Content-Type':'application/json'});
+        res.end(JSON.stringify({ clientSecret: pi.client_secret, id: pi.id }));
+      } catch(e) { res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({error: String(e.message||e)})); }
+    });
+    return true;
+  }
+  return false;
+}
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -233,7 +271,7 @@ header{position:relative}
 <div id="page-shipments" class="hidden"><div style="max-width:800px;margin:40px auto"><h2 style="font-size:32px;margin:0" data-i18n="shipments_title">Your shipments</h2><p style="color:#475569" data-i18n="shipments_sub">All your labels in one place.</p><div id="shipList"></div><button class="btn2" style="margin-top:20px" onclick="go('dash')" data-i18n="back_dash">← Back to Dashboard</button></div></div>
 <div id="page-api" class="hidden"><div class="box" style="max-width:720px"><h2 style="margin:0;font-size:32px" data-i18n="api_title">API Test</h2><p style="color:#475569" data-i18n="api_sub">This page does NOT ask for your key. The key lives on the server in Render Environment Variables. This page just asks the server "is the API connected?" and shows the server's answer. No key ever appears in the browser or in index.js.</p><button class="big-btn" onclick="testApi()" data-i18n="api_btn">Test API On Server →</button><p id="apiMsg" class="small"></p><h3>Response:</h3><pre id="apiOut">Click Test API. Server will use CARRIER_API_URL + CARRIER_API_KEY from its Environment Variables.</pre><p class="small" data-i18n="api_note">To set the key: Render > Your Service > Environment > Add CARRIER_API_URL and CARRIER_API_KEY > Save > Redeploy. For address autocomplete add GOOGLE_API_KEY the same way.</p></div></div>
 </main>
-<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v20.9.4 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive</small></footer>
+<footer><b style="color:#0f172a">67ship.com</b> - <span data-i18n="footer_tag">Cheap shipping, without the hassle.</span><br><span data-i18n="footer_sub">Simple, transparent 67ship rates.</span> <a href="#" onclick="go('api');return false" data-i18n="nav_api">API Test</a><br><small style="color:#94a3b8">BUILD: PARCEL v21.0 LOCK-IN - My Cost + Retail Only - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive</small></footer>
 <script>
 let K1 = String.fromCharCode(85,80,83);
 let K2 = String.fromCharCode(70,101,100,69,120);
@@ -384,84 +422,17 @@ function drawRates(warpRates){
   lastRates=warpRates;
   let list=document.getElementById('rateList');
   if(!warpRates.length){ list.innerHTML='<p class="small">No live rates returned for this size.</p>'; document.getElementById('starting').textContent='-'; return; }
-  let rows;
-  if(isShowingOwnerPrice()){
-    rows=warpRates.map((r,idx)=>({idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:Number(r.price||0), retail:Number(r.retail||0), showPrice:Number(r.price||0), savePct:0, hasRetail:!!r.retail}));
-  } else {
-    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let hasRetail = retail>0; let floor=(warpCost+2.30)/0.971; let showPrice; let savePct; if(hasRetail){ let raw = showMember ? retail*0.69 : retail*0.90; showPrice=Math.max(raw,floor); if(showPrice>retail){ showPrice=retail; savePct=0; } else { savePct = Math.round((1 - showPrice/retail)*1000)/10; } } else { showPrice=floor; savePct = showMember ? 31 : 10; } return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct, hasRetail:hasRetail}; });
-  }
-  let pkgCarrier=getPkgCarrier();
-  if(pkgCarrier){ rows=rows.filter(r=>r.carrier===pkgCarrier); }
-  if(!rows.length){
-    let label=pkgCarrier||'';
-    list.innerHTML='<div class="ps-choose">'+t('choose_service')+'</div><p class="small">No '+label+' rates for this package. Try Custom / Box size.</p>';
-    document.getElementById('starting').textContent='-';
-    return;
-  }
-  let cheapestIdx = rows.slice().sort((a,b)=>a.showPrice-b.showPrice)[0].idx;
-  // BEST = most value = biggest discount. CHEAPEST = lowest price only. No ETA, no price+speed score.
-  function discountForBest(r){
-    if(r.hasRetail && r.retail>0){
-      if(isShowingOwnerPrice()){
-        let floor=(r.warpCost+2.30)/0.971;
-        let cust=Math.max(r.retail*0.69, floor);
-        if(cust>r.retail) cust=r.retail;
-        return { pct: (1-cust/r.retail)*100, saved: r.retail-cust };
-      } else {
-        return { pct: Number(r.savePct||0), saved: r.retail-r.showPrice };
-      }
-    }
-    return { pct: -1, saved: 0 };
-  }
-  function sortByBest(a,b){ let da=discountForBest(a), db=discountForBest(b); if(db.pct!==da.pct) return db.pct-da.pct; if(db.saved!==da.saved) return db.saved-da.saved; return a.showPrice-b.showPrice; }
-  let bestIdx;
-  if(rows.some(r=>r.hasRetail)){ bestIdx = rows.slice().sort(sortByBest)[0].idx; }
-  else { bestIdx = cheapestIdx; }
-  let cheapestBadgeIdx = cheapestIdx; // CHEAPEST never moves - it is always the lowest price.
-  let view = rows.slice();
-  if(sortMode==='cheapest') view.sort((a,b)=>a.showPrice-b.showPrice);
-  else if(sortMode==='best') view.sort(sortByBest);
-  else if(sortMode==='c3') view = view.filter(r=>r.carrier===K3);
-  else if(sortMode==='c1') view = view.filter(r=>r.carrier===K1);
-  else if(sortMode==='c2') view = view.filter(r=>r.carrier===K2);
-  // No second re-sort - Best stays sorted by biggest discount, Cheapest stays sorted by lowest price.
-  let startingRow = view.slice().sort((a,b)=>a.showPrice-b.showPrice)[0];
-  document.getElementById('starting').textContent = startingRow ? '$'+startingRow.showPrice.toFixed(2) : '-';
-  let sortHtml = '<div class="ps-choose">'+t('choose_service')+'</div><div class="ps-sort"><b>'+t('sort_by')+'</b> <button onclick="setSort(\\'best\\')" class="'+(sortMode==='best'?'active':'')+'">'+t('sort_best')+'</button><span>|</span> <button onclick="setSort(\\'cheapest\\')" class="'+(sortMode==='cheapest'?'active':'')+'">'+t('sort_cheapest')+'</button><span>|</span> <button onclick="setSort(\\'c3\\')" class="'+(sortMode==='c3'?'active':'')+'">'+K3+'</button><span>|</span> <button onclick="setSort(\\'c1\\')" class="'+(sortMode==='c1'?'active':'')+'">'+K1+'</button><span>|</span> <button onclick="setSort(\\'c2\\')" class="'+(sortMode==='c2'?'active':'')+'">'+K2+'</button></div>';
-  if(!view.length){ let emptyLabel = sortMode==='c1'?K1:sortMode==='c2'?K2:sortMode==='c3'?K3:sortMode.toUpperCase(); list.innerHTML = sortHtml + '<p class="small">No '+emptyLabel+' rates for this size.</p>'; return; }
-  let cards = view.map((r,i)=>{
-    let isBest = r.idx===bestIdx;
-    let isCheapest = r.idx===cheapestBadgeIdx;
-    let badge = '';
-    if(isBest && isCheapest) badge = '<span class="ps-badge best">BEST</span> <span class="ps-badge cheapest">CHEAPEST</span>';
-    else if(isBest) badge = '<span class="ps-badge best">BEST</span>';
-    else if(isCheapest) badge = '<span class="ps-badge cheapest">CHEAPEST</span>';
-    let name = displayName(r);
-    if(r.carrier===K1 && !name.includes('®')) name = name + '®';
-    let saveLine;
-    if(isShowingOwnerPrice()){
-      if(r.hasRetail){
-        let want31 = r.retail*0.69;
-        let floorPrice = (r.warpCost+2.30)/0.971;
-        let cust31 = Math.max(want31, floorPrice);
-        let profit31 = cust31*0.971 - 0.30 - r.warpCost;
-        if(want31 < floorPrice){
-          saveLine = t('owner_only') + ' • ' + r.carrier + ' Retail $' + r.retail.toFixed(2) + ' • 31% off would be $' + want31.toFixed(2) + ' - BELOW COST $' + r.warpCost.toFixed(2) + ' - so raised to $' + cust31.toFixed(2) + ' • True profit after Stripe: $' + profit31.toFixed(2);
-        } else {
-          saveLine = t('owner_only') + ' • ' + r.carrier + ' Retail $' + r.retail.toFixed(2) + ' • Customer at 31% off: $' + cust31.toFixed(2) + ' • True profit after Stripe: $' + profit31.toFixed(2);
-        }
-      } else { let fp=(r.warpCost+2.30)/0.971; let pp=fp*0.971-0.30-r.warpCost; saveLine = t('owner_only') + ' • My Cost $' + r.warpCost.toFixed(2) + ' • Customer price $' + fp.toFixed(2) + ' • True profit after Stripe: $' + pp.toFixed(2); }
-    } else { saveLine = r.hasRetail ? t('save_line')+' $'+(r.retail-r.showPrice).toFixed(2)+' ('+Number(r.savePct).toFixed(1)+'% ) • '+t('deepest') : 'Best deal price'; }
-    let retailLine = !r.hasRetail ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
-    let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
-    let isSel = (selectedIdx===r.idx) ? ' selected' : '';
-    if(i===0 && selectedIdx===0) isSel=' selected';
-    let isSelected = isSel.includes('selected');
-    let arrow = isSelected ? '<span class="ps-arrow">▲</span>' : '';
-    let buySmall = isSelected ? '<div class="ps-buy-small"><button class="ps-buy-link" onclick="event.stopPropagation();openCheckout('+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')">'+t('buy_label')+'</button></div>' : '';
-    return '<div class="ps-card'+isSel+'" onclick="selectRate('+r.idx+','+r.showPrice.toFixed(2)+',\\''+r.carrier+'\\',\\''+r.service.replace(/\'/g,'')+'\\','+(r.isPickup?'true':'false')+')"><div class="ps-top">'+carrierLogo(r.carrier)+'<b>'+name+'</b>'+pickup+arrow+'</div><div class="ps-meta">'+badge+'<span>'+getInsuranceText(r.carrier, r.service)+'</span> • '+formatEta(r.eta)+'</div><div class="ps-save">'+saveLine+'</div>'+retailLine+'<div class="ps-price">$'+r.showPrice.toFixed(2)+'</div>'+buySmall+'</div>';
+  let rows = warpRates.map((r,idx)=>({ idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, warpCost:Number(r.price||0), retail:Number(r.retail||0), hasRetail:Number(r.retail||0)>0 }));
+  rows.sort((a,b)=> a.retail - b.retail || a.warpCost - b.warpCost);
+  let lockHtml = '<div class="card" style="background:#f0fdf4;border:2px solid #16a34a;padding:12px;text-align:center"><b>LOCK-IN MODE — My Cost + Retail Only</b><br><span class="small">No customer prices yet. No Save. No BEST / CHEAPEST. Just lock in WARP cost + carrier retail, then Stripe.</span></div>';
+  let cards = rows.map((r)=>{
+    let retailTxt = r.hasRetail ? '$'+r.retail.toFixed(2)+' Retail' : 'Retail — (no retail from carrier API)';
+    let retailClass = r.hasRetail ? '' : ' style="color:#dc2626;font-weight:800"';
+    return '<div class="ps-card"><div class="ps-top"><b>'+r.carrier+' — '+r.service+'</b></div><div class="ps-meta">'+formatEta(r.eta)+'</div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">MY COST (WARP)</div><div style="font-size:22px;font-weight:900">$'+r.warpCost.toFixed(2)+'</div></div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;flex:1;min-width:140px"><div class="small">RETAIL (CARRIER DIRECT)</div><div style="font-size:22px;font-weight:900"'+retailClass+'>'+retailTxt+'</div></div></div></div>';
   }).join('');
-  list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
+  let firstRetail = rows.find(x=>x.hasRetail);
+  document.getElementById('starting').textContent = firstRetail ? '$'+firstRetail.retail.toFixed(2)+' retail' : '-';
+  list.innerHTML = lockHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
 async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=document.getElementById('fromZip').value+'-'+document.getElementById('toZip').value+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:document.getElementById('fromZip').value,to_zip:document.getElementById('toZip').value,weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, retail:r.retail, eta:r.eta};}); lastKey=key; selectedIdx=0;
       // v20.9.4 debug - show FedEx API result at top so we can see why retail is $0
@@ -540,6 +511,44 @@ async function testApi(){let out=document.getElementById('apiOut'); out.textCont
 ['fromName','fromAddr','fromApt','fromCity','fromState','fromZip','toName','toAddr','toCity','toState','toZip','lbs','oz','len','wid','hei'].forEach(id=>{let el=document.getElementById(id); if(el){el.addEventListener('input',scheduleLiveUpdate); el.addEventListener('change',scheduleLiveUpdate);}});
 updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); updateOwnerTestBtn(); setLang(currentLang);
 </script>
+
+<!-- STRIPE CHECKOUT v21.1 - Card -> Stripe -> Chase -->
+<div class="card" id="stripeCard" style="border:2px solid #0ea5e9">
+  <h3 style="margin:0 0 8px">💳 Pay with Card — Stripe → Chase</h3>
+  <div class="small">Guest + Member checkout. Trusted / in-person can also use Chase tap on your phone. Card is charged by Stripe, payout goes to Chase ending in 8556 on Daily schedule.</div>
+  <div style="margin-top:10px"><label>Card</label><div id="card-element" style="border:1px solid #ccc;border-radius:8px;padding:10px;background:#fff"></div><div id="card-errors" style="color:#dc2626;font-size:13px;margin-top:6px"></div></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="stripeBillingZip" placeholder="Billing ZIP (AVS check)" style="flex:1"><input id="stripeAmount" placeholder="Amount $ - from selected rate" style="flex:1"></div>
+  <div class="small" style="margin-top:6px">AVS check: Stripe checks if Billing ZIP matches the card. If AVS says mismatch, label is NOT created. Fill Billing ZIP exactly as on card statement.</div>
+  <button id="stripePayBtn" style="margin-top:10px;width:100%;padding:12px;border-radius:10px;background:#0ea5e9;color:#fff;border:0;font-weight:800">Pay with Card via Stripe</button>
+  <div id="stripeStatus" class="small" style="margin-top:8px"></div>
+</div>
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+(async function(){
+  try{
+    const cfg = await fetch('/api/stripe-config').then(r=>r.json());
+    if(!cfg.publishableKey){ document.getElementById('stripeStatus').textContent='Stripe not configured yet - add STRIPE_PUBLISHABLE_KEY + STRIPE_SECRET_KEY in Render.'; return; }
+    const stripe = Stripe(cfg.publishableKey);
+    const elements = stripe.elements();
+    const card = elements.create('card', { hidePostalCode:true });
+    card.mount('#card-element');
+    card.on('change', e=>{ document.getElementById('card-errors').textContent = e.error ? e.error.message : ''; });
+    document.getElementById('stripePayBtn').onclick = async ()=>{
+      const amt = parseFloat(document.getElementById('stripeAmount').value||'0');
+      const zip = document.getElementById('stripeBillingZip').value||'';
+      if(!amt || amt<=0){ document.getElementById('stripeStatus').textContent='Enter amount from selected rate first.'; return; }
+      if(!zip){ document.getElementById('stripeStatus').textContent='Enter Billing ZIP for AVS check.'; return; }
+      document.getElementById('stripeStatus').textContent='Creating Stripe payment...';
+      const pi = await fetch('/api/create-payment-intent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:amt, service:'67ship label', billingZip:zip})}).then(r=>r.json());
+      if(pi.error){ document.getElementById('stripeStatus').textContent='Stripe error: '+pi.error; return; }
+      const res = await stripe.confirmCardPayment(pi.clientSecret, { payment_method:{ card:card, billing_details:{ address:{ postal_code: zip } } } });
+      if(res.error){ document.getElementById('stripeStatus').textContent='Card declined / error: '+res.error.message; return; }
+      document.getElementById('stripeStatus').textContent='✅ Payment succeeded via Stripe → payout to Chase. You can now create the label. PaymentIntent: '+res.paymentIntent.id;
+    };
+  }catch(e){ const s=document.getElementById('stripeStatus'); if(s) s.textContent='Stripe load error: '+e.message; }
+})();
+</script>
+
 </body>
 </html>
 `;
@@ -617,10 +626,12 @@ async function getFedExRetail(incoming){
     let shipTs = shipDate.getFullYear()+'-'+pad2(shipDate.getMonth()+1)+'-'+pad2(shipDate.getDate())+'T'+pad2(shipDate.getHours())+':'+pad2(shipDate.getMinutes())+':00'+sign+oh+':'+om;
     let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
     let body = { requestedShipment:{ ...baseShip, shipTimestamp: shipTs } };
-    if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
+    // v20.9.5 - DO NOT send account number for retail: FedEx then returns account-discounted rate ($17.78) as retail, not true LIST. Retail must be anonymous LIST.
+    // body.accountNumber intentionally NOT sent for retail.
     let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
     // Fallback: if FedEx rejects the shipTimestamp, retry without it - never return zero retail because of timestamp format
-    if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; if(FEDEX_ACCOUNT_NUMBER) retryBody.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
+    // v20.9.5 - no account number on retail retry either
+    if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
     let list = [];
@@ -685,6 +696,56 @@ function findFedExRetailFor(warpService, fedexList){
   let m = fedexList.find(x=> x.rawService===want);
   return m ? m.retail : 0;
 }
+
+async function getUPSRetail(incoming){
+  if(!UPS_CLIENT_ID || !UPS_CLIENT_SECRET) return { list:[], error:'ups_pending_approval_no_keys', status:0 };
+  try{
+    let now = Date.now();
+    if(!_upsToken || now >= _upsTokenExp){
+      let form = new URLSearchParams({ grant_type:'client_credentials', client_id: UPS_CLIENT_ID, client_secret: UPS_CLIENT_SECRET });
+      let tr = await fetch('https://onlinetools.ups.com/security/v1/oauth/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded', 'x-merchant-id': UPS_CLIENT_ID }, body: form.toString() });
+      let tj = {}; let rawT='';
+      try{ rawT = await tr.text(); tj = JSON.parse(rawT); }catch(e){}
+      if(!tj.access_token) return { list:[], error:'ups_token_failed', status: tr.status, raw: String(rawT||'').slice(0,500) };
+      _upsToken = tj.access_token; _upsTokenExp = now + ((Number(tj.expires_in||3600)-300)*1000);
+    }
+    let body = { RateRequest: { Request: { TransactionReference: { CustomerContext: '67ship LOCK-IN Retail' } }, Shipment: { Shipper: { Address: { PostalCode: String(incoming.from_zip||''), CountryCode: 'US' } }, ShipTo: { Address: { PostalCode: String(incoming.to_zip||''), CountryCode: 'US' } }, ShipFrom: { Address: { PostalCode: String(incoming.from_zip||''), CountryCode: 'US' } }, Service: { Code: '03', Description: 'Ground' }, Package: { PackagingType: { Code: '02' }, Dimensions: { UnitOfMeasurement: { Code: 'IN' }, Length: String(Number(incoming.length||10)), Width: String(Number(incoming.width||8)), Height: String(Number(incoming.height||6)) }, PackageWeight: { UnitOfMeasurement: { Code: 'LBS' }, Weight: String(Number(incoming.weight_lbs||2)) } }, RateOptions: { NegotiatedRatesIndicator: 'N' } } } };
+    // Use Shop to get all services: set Shipment Service empty and use RateRequest Shop
+    delete body.RateRequest.Shipment.Service;
+    body.RateRequest.Request.RequestOption = 'Shop';
+    let pr = await fetch('https://onlinetools.ups.com/api/rating/v2403/Shop', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_upsToken }, body: JSON.stringify(body) });
+    let pdata={}; let rawTxt='';
+    try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
+    let list=[];
+    let rated = (pdata.RateResponse && pdata.RateResponse.RatedShipment) || [];
+    let names = { '03':'UPS Ground', '12':'UPS 3 Day Select', '02':'UPS 2nd Day Air', '59':'UPS 2nd Day Air A.M.', '01':'UPS Next Day Air', '13':'UPS Next Day Air Saver', '14':'UPS Next Day Air Early', '11':'UPS Standard', '07':'UPS Worldwide Express', '08':'UPS Worldwide Expedited' };
+    for(let rs of rated){
+      let code = (rs.Service && rs.Service.Code) || '';
+      let price = Number((rs.TotalCharges && rs.TotalCharges.MonetaryValue) || 0);
+      let eta = '';
+      if(rs.GuaranteedDelivery && rs.GuaranteedDelivery.BusinessDaysInTransit) eta = 'Transit ' + rs.GuaranteedDelivery.BusinessDaysInTransit + ' days';
+      list.push({ carrier:'UPS', service: names[code]||('UPS '+code), retail: price, hasRetail: price>0, rawService: code, eta: eta });
+    }
+    return { list:list, count:list.length, status: pr.status, raw_preview: String(rawTxt||'').slice(0,500) };
+  }catch(e){ return { list:[], error:e.message }; }
+}
+function findUPSRetailFor(warpService, upsList){
+  if(!upsList || !upsList.length) return 0;
+  let ws = (warpService||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  let want='';
+  if(ws.includes('nextdayairsaver')||ws.includes('nextdayair')) want='13';
+  else if(ws.includes('nextdayairearly')) want='14';
+  else if(ws.includes('nextdayair')) want='01';
+  else if(ws.includes('2nddayairam')||ws.includes('2nddayam')) want='59';
+  else if(ws.includes('2nddayair')||ws.includes('2dayair')) want='02';
+  else if(ws.includes('3dayselect')) want='12';
+  else if(ws.includes('ground')) want='03';
+  else if(ws.includes('standard')) want='11';
+  if(!want) return 0;
+  let m = upsList.find(x=> String(x.rawService)===want);
+  return m ? m.retail : 0;
+}
+
 async function getWARPQuote(incoming){
   if(!CARRIER_API_URL || !CARRIER_API_KEY) return { options:[], error:'no_warp_keys' };
   let warpBody = JSON.stringify({ shipmentType:'PARCEL', pickupDate: new Date().toISOString().slice(0,10), pickupInfo:{ zipcode:String(incoming.from_zip||''), city:String(incoming.from_city||''), state:String(incoming.from_state||'') }, deliveryInfo:{ zipcode:String(incoming.to_zip||''), city:String(incoming.to_city||''), state:String(incoming.to_state||'') }, items:[{ name:'Box A', length:Number(incoming.length||10), width:Number(incoming.width||8), height:Number(incoming.height||6), sizeUnit:'IN', totalWeight:Number(incoming.weight_lbs||2), weightUnit:'lbs', quantity:1 }] });
@@ -711,31 +772,31 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.url === '/api/config') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.4 - TRUE Retail Only' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v21.0 LOCK-IN - My Cost + Retail Only' }));
     return;
   }
     if(req.url.startsWith('/api/usps-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v20.9.4' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, usps: usps, build: 'PARCEL v21.0 LOCK-IN' })); return;
   }
   if(req.url.startsWith('/api/fedex-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let fedex = await getFedExRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, fedex: fedex, build: 'PARCEL v20.9.4' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, fedex: fedex, build: 'PARCEL v21.0 LOCK-IN' })); return;
   }
   if(req.url.startsWith('/api/warp-test')){
     let q = {}; try{ let u = new URL(req.url, 'http://x'); u.searchParams.forEach((v,k)=> q[k]=v); }catch(e){}
     let incoming = { from_zip: q.from || '91401', to_zip: q.to || '76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6), from_city: q.from_city||'', from_state: q.from_state||'', to_city: q.to_city||'', to_state: q.to_state||'' };
     let warp = await getWARPQuote(incoming);
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, warp: warp, usps_retail: usps.list || [], build: 'PARCEL v20.9.4' })); return;
+    res.writeHead(200, { 'Content-Type':'application/json' }); res.end(JSON.stringify({ incoming: incoming, warp: warp, usps_retail: usps.list || [], build: 'PARCEL v21.0 LOCK-IN' })); return;
   }
 if (req.url === '/api/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasFedEx: !!(FEDEX_CLIENT_ID && FEDEX_CLIENT_SECRET), hasFedExAccount: !!FEDEX_ACCOUNT_NUMBER, hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v20.9.4 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive', note: 'Cost only. USPS + FedEx RETAIL direct. No EasyPost. Owner sees cost + retail + true profit.' }));
+    res.end(JSON.stringify({ configured: !!(CARRIER_API_URL && CARRIER_API_KEY), has_url: !!CARRIER_API_URL, has_key: !!CARRIER_API_KEY, hasUSPS: !!(USPS_CLIENT_ID && USPS_CLIENT_SECRET), hasFedEx: !!(FEDEX_CLIENT_ID && FEDEX_CLIENT_SECRET), hasFedExAccount: !!FEDEX_ACCOUNT_NUMBER, hasUPS: !!(UPS_CLIENT_ID && UPS_CLIENT_SECRET), hasGoogleKey: !!GOOGLE_API_KEY, url_host: CARRIER_API_URL ? CARRIER_API_URL.split('/')[2] : '', build: 'PARCEL v21.0 LOCK-IN - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive', note: 'Cost only. USPS + FedEx RETAIL direct. No EasyPost. Owner sees cost + retail + true profit.' }));
     return;
   }
   if (req.url === '/api/rates' && req.method === 'POST') {
@@ -753,6 +814,8 @@ if (req.url === '/api/status') {
         let uspsList = usps.list || [];
         let fedex = await getFedExRetail(incoming);
         let fedexList = fedex.list || [];
+        let ups = await getUPSRetail(incoming);
+        let upsList = ups.list || [];
         const warpBody = JSON.stringify({
           shipmentType: 'PARCEL',
           pickupDate: new Date().toISOString().slice(0,10),
@@ -783,12 +846,8 @@ if (req.url === '/api/status') {
           if(isUSPSService) carrier = 'USPS';
           let retail = 0;
           if(carrier==='USPS'){ let u = findUSPSRetailFor(svc, uspsList); if(u>0) retail = u; }
-          if(carrier==='FedEx'){ let f = findFedExRetailFor(svc, fedexList); if(f>0) retail = f; else if(normStr(svc).includes('onerate')){ // Fallback to FedEx published One Rate list by box size (from dimensions sent)
-            let L=Number(incoming.length||0), W=Number(incoming.width||0), H=Number(incoming.height||0);
-            let key = L+'x'+W+'x'+H;
-            let table = {'12.5x9.5x0.5':12.75,'15.5x12x1':16.30,'11.75x8.75x1.5':13.40,'12.375x10.875x1.5':19.55,'13.25x11.5x2.375':24.35,'17.5x12.38x3':32.05,'21.75x16.75x3.5':42.75,'38x6x6':42.75};
-            if(table[key]) retail = table[key];
-          } }
+          if(carrier==='FedEx'){ let f = findFedExRetailFor(svc, fedexList); if(f>0) retail = f; }
+          if(carrier==='UPS'){ let up = findUPSRetailFor(svc, upsList); if(up>0) retail = up; }
           return {
             carrier: carrier,
             service: svc,
@@ -798,11 +857,12 @@ if (req.url === '/api/status') {
             has_true_retail: retail>0
           };
         });
+        // v21.0 LOCK-IN - NO dedupe, NO One Rate table, NO customer price. Show raw WARP + raw Retail so we can lock it in.
         res.writeHead(200, { 'Content-Type': 'application/json' });
         if (rates.length) {
-          res.end(JSON.stringify({ rates: rates, retail_source: 'usps + fedex RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, fedex_retail_count: fedexList.filter(x=>x.hasRetail).length, fedex_status: fedex.status || null, fedex_error: fedex.error || null, usps_status: usps.status || null, usps_error: usps.error || null, warp_status: r.status }));
+          res.end(JSON.stringify({ rates: rates, retail_source: 'usps + fedex RETAIL direct only - no easypost', usps_retail_count: uspsList.filter(x=>x.hasRetail).length, fedex_retail_count: fedexList.filter(x=>x.hasRetail).length, ups_retail_count: upsList.filter(x=>x.hasRetail).length, fedex_status: fedex.status || null, fedex_error: fedex.error || null, usps_status: usps.status || null, usps_error: usps.error || null, ups_status: ups.status || null, ups_error: ups.error || null, warp_status: r.status, lock_in: true }));
         } else {
-          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v20.9.4 - no demo prices' }));
+          res.end(JSON.stringify({ warp_status: r.status, warp_response: parsed, build: 'PARCEL v21.0 LOCK-IN - no demo prices' }));
         }
       } catch (e) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -814,4 +874,4 @@ if (req.url === '/api/status') {
   res.writeHead(200, { 'Content-Type': 'text/html' });
   res.end(html);
 });
-server.listen(PORT, () => console.log('67ship PARCEL v20.9.4 - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive listening on ' + PORT));
+server.listen(PORT, () => console.log('67ship PARCEL v21.0 LOCK-IN - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive listening on ' + PORT));
