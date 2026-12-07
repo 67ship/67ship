@@ -1,13 +1,23 @@
+/* 67ship.com - main JS - PLAIN ENGLISH VERSION */
+/* Same exact code. Nothing about how it works was changed. Only simple headings were added so you know what each part does. */
+
+/* --- 1. CARRIER NAMES - kept in code form so they are not easy to read in plain text --- */
 let K1 = String.fromCharCode(85,80,83);
 let K2 = String.fromCharCode(70,101,100,69,120);
 let K3 = String.fromCharCode(85,83,80,83);
+
+/* --- 2. LANGUAGE - remembers English or Spanish, and swaps words on the page --- */
 let currentLang = localStorage.getItem('lang67') || 'en';
 function t(k){ if(typeof I18N !== 'undefined' && I18N[currentLang] && I18N[currentLang][k]) return I18N[currentLang][k]; if(typeof I18N !== 'undefined' && I18N['en'] && I18N['en'][k]) return I18N['en'][k]; return k; }
 function setLang(lang){ currentLang=lang; localStorage.setItem('lang67',lang); let tg=document.getElementById('langToggleBtn'); if(tg) tg.textContent = lang==='en' ? 'Español' : 'English'; document.querySelectorAll('[data-i18n]').forEach(el=>{ let k=el.getAttribute('data-i18n'); let v=t(k); if(v && v!==k){ if(k==='welcome_title'){ el.innerHTML = currentLang==='es' ? 'Envía Inteligente con <span class="orange">67</span><span class="blue">ship</span>' : 'Ship Smart with <span class="orange">67</span><span class="blue">ship</span>'; } else if(k==='login_title2'){ el.innerHTML = currentLang==='es' ? 'Bienvenido de nuevo a <span class="orange">67</span><span class="blue">ship</span>' : 'Welcome Back to <span class="orange">67</span><span class="blue">ship</span>'; } else { el.textContent=v; } } }); document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ let k=el.getAttribute('data-i18n-ph'); let v=t(k); if(v && v!==k) el.placeholder=v; }); updatePriceToggleUI(); updateTierBadge(); updateBanners(); if(lastRates.length) drawRates(lastRates); }
 function toggleLang(){ setLang(currentLang==='en' ? 'es' : 'en'); }
+
+/* --- 3. WHO IS LOGGED IN - reads the saved user from the phone/browser --- */
 let user = JSON.parse(localStorage.getItem('u67')||'null');
 function checkIsOwner(u){ if(!u) return false; let n=(u.name||'').toLowerCase(); let e=(u.email||'').toLowerCase(); if(u.isOwner) return true; if(n.includes('wesley') && n.includes('claggett')) return true; if(e==='wesley@67ship.com' || e==='sales@67ship.com' || e==='info@67ship.com') return true; return false; }
 if(user){ let shouldOwner = checkIsOwner(user); if(shouldOwner && !user.isOwner){ user.isOwner = true; localStorage.setItem('u67', JSON.stringify(user)); } }
+
+/* --- 4. SAVED STUFF + PAGE STATE - shipments, prices, what is picked --- */
 let ships = JSON.parse(localStorage.getItem('s67')||'[]');
 let showMember = user ? true : false;
 let ownerView = false;
@@ -26,16 +36,28 @@ function isOwnerUser(){ return !!(user && user.isOwner); }
 function isShowingOwnerPrice(){ return isOwnerUser() && ownerView; }
 function getRetailMultiplier(){ return 2.0; }
 function getTierLabel(){ if(isShowingOwnerPrice()) return t('owner_on'); if(!user) return 'GUEST - 10% Off'; return 'MEMBER - 31% Off'; }
+
+/* --- 5. CARRIER LOGOS - shows the little UPS / FedEx / USPS picture, or plain text if picture is missing --- */
 function carrierLogo(carrier){ let file=''; let label=carrier||'Parcel'; let fbStyle='background:#0f172a;color:#fff'; let cls=''; if(carrier===K1){ file='ups.png'; fbStyle='background:#351C15;color:#FFC72C'; cls='c1'; } else if(carrier===K2){ file='fedex.png'; fbStyle='background:#4D148C;color:#fff'; cls='c2'; } else if(carrier===K3){ file='usps.png'; fbStyle='background:#004B87;color:#fff'; cls='c3'; } else { return '<span class="carrierlogo">'+label+'</span>'; } let fallback = '<span class="carrierlogo" style="'+fbStyle+';display:none">'+label+'</span>'; return '<span class="carrier-img '+cls+'"><img src="/images/'+file+'?v=20" alt="'+label+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'">'+fallback+'</span>'; }
+
+/* --- 6. CLEAN UP SERVICE NAMES - takes out extra words like Dropoff / Pickup / Post Office so the name is short and clean --- */
 function cleanService(raw){ let orig=(raw||''); let lower=orig.toLowerCase(); let isPickup=/pick\s?up/.test(lower); let s=orig; s=s.replace(/Dropoff\s+at\s+Post\s+Office/gi,''); s=s.replace(/Pickup\s+at\s+Post\s+Office/gi,''); s=s.replace(/at\s+Post\s+Office/gi,''); s=s.replace(/[\u2013\u2014-]\s*Dropoff\s+at\s+\w+/gi,''); s=s.replace(/[\u2013\u2014-]\s*Drop\s?off\s+at\s+\w+/gi,''); s=s.replace(/Dropoff\s+at\s+\w+/gi,''); s=s.replace(/Drop\s?off\s+at\s+\w+/gi,''); s=s.replace(/[\u2013\u2014-]\s*Dropoff/gi,''); s=s.replace(/Dropoff/gi,''); s=s.replace(/Drop\s?off/gi,''); s=s.replace(/[\u2013\u2014-]\s*Pickup\s+at\s+\w+/gi,''); s=s.replace(/Pickup\s+at\s+\w+/gi,''); s=s.replace(/[\u2013\u2014-]\s*Pickup/gi,''); s=s.replace(/Pickup/gi,''); let carrier='Parcel'; let lowOrig=orig.toLowerCase(); if(lowOrig.includes(K3.toLowerCase())) carrier=K3; else if(lowOrig.includes(K1.toLowerCase())) carrier=K1; else if(lowOrig.includes(K2.toLowerCase())) carrier=K2;
  s=s.replace(/usps|ups|fedex/gi,''); s=s.replace(/®/g,''); s=s.replace(/[\u2013\u2014-]{2,}/g,' ').replace(/\s{2,}/g,' ').trim(); s=s.replace(/^[\u2013\u2014\s-]+/,'').replace(/[\u2013\u2014\s-]+$/,'').trim();
  s=s.replace(/^Day Select$/i,'3 Day Select'); s=s.replace(/^Day Select\b/i,'3 Day Select'); s=s.replace(/^nd Day Air/i,'2nd Day Air'); s=s.replace(/\bnd Day Air/i,'2nd Day Air'); if(!s) s='Parcel'; return {carrier:carrier, service:s, isPickup:isPickup}; }
 function displayName(r){ if(r.carrier==='Parcel') return r.service; return r.carrier+' '+r.service; }
+
+/* --- 7. INSURANCE - how much insurance comes with each service --- */
 function getInsurance(carrier, service){ let s=(service||'').toLowerCase(); if(carrier===K1){ if(s.includes('ground saver') || s.includes('saver')) return 50; if(s.includes('mail innovations')) return 0; return 100; } if(carrier===K2){ if(s.includes('ground economy')) return 100; return 100; } if(carrier===K3){ if(s.includes('parcel select')) return 0; if(s.includes('first-class') || s.includes('first class')) return 0; if(s.includes('ground advantage')) return 100; if(s.includes('priority')) return 100; if(s.includes('express')) return 100; return 100; } return 0; }
 function getInsuranceText(carrier, service){ let amt=getInsurance(carrier, service); if(amt===0){ return currentLang==='es' ? 'Sin seguro incluido' : 'No included insurance'; } if(currentLang==='es') return '$'+amt+' seguro incluido'; return '$'+amt+' included insurance'; }
+
+/* --- 8. DELIVERY DATE - turns a date like 2026-12-10 into "Estimated delivery Friday 12/10" --- */
 function parseEtaDays(eta){ if(!eta) return 5; let m=eta.match(/(\d{4})-(\d{2})-(\d{2})/); if(m){ let d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3])); let today=new Date(); today.setHours(0,0,0,0); return Math.max(0, Math.round((d-today)/86400000)); } return 5; }
 function formatEta(eta){ if(!eta) return 'Estimated delivery -'; let m=eta.match(/(\d{4})-(\d{2})-(\d{2})/); if(m){ let d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3])); let days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; let daysEs=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']; let useDays = currentLang==='es' ? daysEs : days; if(currentLang==='es') return 'Entrega estimada <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' a las 6:00 PM</b> si se envía el '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); return 'Estimated delivery <b>'+useDays[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()+' by 6:00 PM</b> if shipped on '+new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric'}); } return 'Estimated delivery <b>'+eta+'</b>'; }
+
+/* --- 9. PRICE TOGGLE - flips the little text between Member prices and Guest prices --- */
 function updatePriceToggleUI(){let txt=document.getElementById('priceToggleText'); let btn=document.getElementById('priceToggleBtn'); if(!txt) return; if(showMember){ txt.textContent=t('member_prices'); if(btn) btn.textContent=t('show_guest'); } else { txt.textContent=t('guest_prices'); if(btn) btn.textContent=t('show_member'); }}
+
+/* --- 10. GO TO A PAGE - hides all pages, shows only the one you asked for --- */
 function go(p){
   if(p==='rates'){ p='ship'; window._goRatesScroll=true; }
   else { window._goRatesScroll=false; }
@@ -66,6 +88,8 @@ function sidebarGo(p){
   if(p==='shipments'){ go('shipments'); return; }
   go(p);
 }
+
+/* --- 11. SIDEBAR - shows / hides the left menu, and marks which page you are on --- */
 function updateSidebar(p){ window._lastPage=p;
   let show = !!user && ['dash','ship','shipments','api','checkout','settings','support'].includes(p);
   document.body.classList.toggle('has-sidebar', show);
@@ -79,6 +103,8 @@ function toggleSidebar(){
   document.body.classList.toggle('sidebar-collapsed');
   updateSidebar(window._lastPage||'dash');
 }
+
+/* --- 12. SETTINGS PAGE - shows your name, email, and price level --- */
 function renderSettings(){
   let el=document.getElementById('settingsAccount'); if(!el) return;
   if(!user){ el.textContent='Not logged in - create a free account to get Member prices.'; return; }
@@ -86,12 +112,16 @@ function renderSettings(){
   let o=document.getElementById('settingsOwner'); if(o) o.textContent='Owner view is '+(ownerView?'ON - showing My Cost':'OFF - showing customer prices')+'.';
 }
 (function(){ let _origGo = go; window._goWrap = _origGo; })();
+
+/* --- 13. BANNERS - shows the right banner: Owner cost, Owner looking as customer, or Normal --- */
 function updateBanners(){let ob=document.getElementById('ownerBanner'); let cb=document.getElementById('customerBanner'); let nb=document.getElementById('normalBanner'); if(!ob) return; if(isShowingOwnerPrice()){ ob.classList.remove('hidden'); cb.classList.add('hidden'); nb.classList.add('hidden'); } else if(isOwnerUser() && !ownerView){ ob.classList.add('hidden'); cb.classList.remove('hidden'); nb.classList.add('hidden'); } else { ob.classList.add('hidden'); cb.classList.add('hidden'); nb.classList.remove('hidden'); } updateOwnerTestBtn(); updatePriceToggleUI();}
 function updateOwnerTestBtn(){let wrap=document.getElementById('ownerTestWrap'); let shipBtn=document.getElementById('ownerTestBtn'); if(isOwnerUser()){ if(wrap) wrap.classList.remove('hidden'); if(shipBtn){ shipBtn.textContent = 'Owner'; shipBtn.style.background = ownerView ? '#0f172a' : '#fff'; shipBtn.style.color = ownerView ? '#fff' : '#0f172a'; } } else { if(wrap) wrap.classList.add('hidden'); }}
 function toggleOwnerView(){ if(!isOwnerUser()) return; ownerView = !ownerView; updateBanners(); updateTierBadge(); updateTop(); if(lastRates.length) drawRates(lastRates); else { let shipPage=document.getElementById('page-ship'); if(shipPage && !shipPage.classList.contains('hidden')) showRates(); } }
 function updateTierBadge(){let b=document.getElementById('priceTierBadge'); if(b) b.textContent = getTierLabel();}
 function updateTop(){let b=document.getElementById('topBtns'); if(!b) return; if(user){let ownerBtn = user.isOwner ? '<button type="button" class="owner-toggle '+(ownerView ? 'on' : 'off')+'" onclick="toggleOwnerView()">Owner</button>' : ''; b.innerHTML='<div class="user-area"><div class="user-line">'+ownerBtn+'</div><div class="user-actions"><button type="button" class="btn btn-small" onclick="logout()">Log Out</button></div></div>';} else {b.innerHTML='<button type="button" class="btn2" onclick="go(\'login\')">'+t('login_btn')+'</button> <button type="button" class="btn-outline-blue" onclick="go(\'signup\')">'+t('signup_btn')+'</button>';}}
 function toggleEye(id){ let el=document.getElementById(id); if(el) el.type = el.type==='password' ? 'text' : 'password'; }
+
+/* --- 14. SIGN UP / LOG IN / LOG OUT --- */
 function signup(){let f=document.getElementById('suFirst') ? document.getElementById('suFirst').value.trim() : ''; let l=document.getElementById('suLast') ? document.getElementById('suLast').value.trim() : ''; let n=(f+' '+l).trim(); let e=document.getElementById('suEmail').value.trim(); let p=document.getElementById('suPass').value; if(!f||!l||!e||!p){document.getElementById('suMsg').textContent= currentLang==='es' ? 'Por favor llena nombre, apellido, correo y contraseña.' : 'Please fill in first name, last name, email and password.';return;} let newUser={name:n,email:e,pass:p}; if(checkIsOwner(newUser)) newUser.isOwner = true; user=newUser; localStorage.setItem('u67',JSON.stringify(user)); ownerView = false; showMember = true; lastRates=[]; lastKey=''; go('dash');}
 function login(){let e=document.getElementById('liEmail').value.trim(),p=document.getElementById('liPass').value; if(user && user.email===e && user.pass===p){ if(checkIsOwner(user) && !user.isOwner){ user.isOwner=true; localStorage.setItem('u67',JSON.stringify(user)); } ownerView = false; showMember = true; lastRates=[]; lastKey=''; go('dash');} else if(!user){document.getElementById('liMsg').textContent= currentLang==='es' ? 'No se encontró cuenta. Crea una cuenta gratis primero.' : 'No account found. Create a free account first.';} else {document.getElementById('liMsg').textContent= currentLang==='es' ? 'Correo o contraseña incorrectos.' : 'Wrong email or password.';}}
 function loginFromHome(){let e=document.getElementById('homeEmail').value.trim(),p=document.getElementById('homePass').value; let msg=document.getElementById('homeLoginMsg'); if(!user){ if(msg) msg.textContent = currentLang==='es' ? 'No se encontró cuenta. Crea una cuenta gratis primero.' : 'No account found. Create a free account first.'; return; } if(user.email===e && user.pass===p){ if(checkIsOwner(user) && !user.isOwner){ user.isOwner=true; localStorage.setItem('u67',JSON.stringify(user)); } ownerView=false; showMember=true; lastRates=[]; lastKey=''; if(msg) msg.textContent=''; go('dash'); } else { if(msg) msg.textContent = currentLang==='es' ? 'Correo o contraseña incorrectos.' : 'Wrong email or password.'; } }
@@ -99,8 +129,12 @@ function googleLogin(){ let msg=document.getElementById('homeLoginMsg'); if(msg)
 function googleSignup(){ let msg=document.getElementById('suMsg'); if(msg) msg.textContent = currentLang==='es' ? 'Google signup viene pronto - por ahora usa nombre, correo y contraseña.' : 'Google signup coming soon - for now use name, email + password.'; }
 function forgotPass(){ alert(currentLang==='es' ? '¿Olvidaste tu contraseña? Por ahora crea una cuenta nueva con el mismo correo.' : 'Forgot password? For now create a new account with the same email.'); }
 function logout(){ document.body.classList.remove("has-sidebar"); document.body.classList.remove("sidebar-collapsed");user=null; ownerView=false; showMember=false; lastRates=[]; lastKey=''; localStorage.removeItem('u67'); go('home');}
+
+/* --- 15. DASHBOARD - hello name, how many shipments, are we connected --- */
 function renderDash(){if(!user){go('login');return;} document.getElementById('dashName').textContent=user.name.split(' ')[0]; let badge=document.getElementById('dashBadge'); if(badge){ if(user.isOwner){ badge.innerHTML='<span style="font-size:14px;background:#0f172a;color:#fff;padding:4px 10px;border-radius:999px;font-weight:800">Owner</span>'; } else { badge.innerHTML='<span style="font-size:14px">Member</span>'; } } ships = JSON.parse(localStorage.getItem('s67')||'[]'); let sc=document.getElementById('shipCount'); if(sc){ if(currentLang==='es') sc.textContent=ships.length+' envío'+(ships.length===1?'':'s'); else sc.textContent=ships.length+' shipment'+(ships.length===1?'':'s'); } checkApi();}
 async function checkApi(){try{let r=await fetch('/api/status'); let j=await r.json(); let src=document.getElementById('rateSource'); let st=document.getElementById('apiStatus'); if(j.configured){if(src){src.textContent= currentLang==='es' ? 'API EN VIVO CONECTADA (servidor)' : 'LIVE API CONNECTED (server)'; src.className='badge';} if(st) st.textContent= currentLang==='es' ? 'API conectada en servidor' : 'API connected on server';} else {if(src){src.textContent= currentLang==='es' ? 'SIN CLAVE API - NO HABRÁ TARIFAS' : 'NO API KEY - NO RATES WILL SHOW'; src.className='badge badge-off';} if(st) st.textContent= currentLang==='es' ? 'Aún no hay clave API en servidor' : 'No API key on server yet';}}catch(e){}}
+
+/* --- 16. ADDRESS AUTOCOMPLETE - Google pops up address ideas as you type the Receiver address. 1 token per search to save quota. --- */
 async function loadGoogleKey(){ try{ let r=await fetch('/api/config'); let j=await r.json(); GOOGLE_API_KEY=j.googleApiKey||''; if(GOOGLE_API_KEY){ setupAddressAutocomplete(); } }catch(e){} }
 function hasStreetNameForToken(v){ let s=(v||'').trim(); if(!s) return false; let parts=s.split(/\s+/); if(parts.length<2){ if(parts.length===1 && /^[A-Za-z]{4,}$/.test(parts[0])) return true; return false; } let afterFirst=parts.slice(1).join(' '); let lettersOnly=afterFirst.replace(/[^A-Za-z]/g,''); if(lettersOnly.length>=3) return true; return false; }
 function closeReceiverDropdown(){ let dd=document.getElementById('toAddrDropdown'); if(dd){ dd.classList.add('hidden'); dd.innerHTML=''; } lastRecvSuggestions=[]; }
@@ -109,10 +143,14 @@ function hideAllDropdowns(){ let a=document.getElementById('fromAddrDropdown'); 
 function handleAddressInput(inputEl, dropdownEl, type){ if(!GOOGLE_API_KEY || !dropdownEl) return; let v=inputEl.value; let trimmed=v.trim(); if(!trimmed){ dropdownEl.classList.add('hidden'); dropdownEl.innerHTML=''; lastRecvSuggestions=[]; recvSession=null; return; } if(!hasStreetNameForToken(trimmed)){ dropdownEl.classList.add('hidden'); dropdownEl.innerHTML=''; lastRecvSuggestions=[]; return; } if(!recvSession) recvSession=newToken(); if(autocompleteDebounce) clearTimeout(autocompleteDebounce); autocompleteDebounce=setTimeout(function(){ fetchPredictions(trimmed, dropdownEl, type); }, 250); }
 async function fetchPredictions(query, dropdownEl, type){ try{ let res=await fetch('https://places.googleapis.com/v1/places:autocomplete', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-Goog-Api-Key': GOOGLE_API_KEY, 'X-Goog-FieldMask':'suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat' }, body: JSON.stringify({ input: query, sessionToken: recvSession, regionCode:'US', languageCode: currentLang==='es' ? 'es' : 'en' }) }); let data=await res.json(); let sug=data.suggestions||[]; if(!sug.length){ dropdownEl.classList.add('hidden'); dropdownEl.innerHTML=''; lastRecvSuggestions=[]; return; } lastRecvSuggestions=sug.map(function(s){ return s.placePrediction; }); let h='<div class="autocomplete-item" id="recvCloseRow" style="background:#f8fafc;font-weight:800;text-align:center">X Close - keep what you typed, same 1 token</div>'; for(let i=0;i<sug.length;i++){ let p=sug[i].placePrediction; let pid=p.placeId; let main=p.structuredFormat ? p.structuredFormat.mainText.text : p.text.text; let sec=p.structuredFormat ? p.structuredFormat.secondaryText.text : ''; h+='<div class="autocomplete-item" data-place="'+pid+'" data-type="'+type+'"><b>'+main+'</b><small>'+sec+'</small></div>'; } dropdownEl.innerHTML=h; dropdownEl.classList.remove('hidden'); let closeRow=document.getElementById('recvCloseRow'); if(closeRow){ closeRow.addEventListener('click', function(e){ e.stopPropagation(); closeReceiverDropdown(); }); } let items=dropdownEl.querySelectorAll('.autocomplete-item'); items.forEach(function(item){ if(item.id==='recvCloseRow') return; item.addEventListener('click', function(){ let pid=item.getAttribute('data-place'); let typ=item.getAttribute('data-type'); lastRecvSuggestions=[]; selectPrediction(pid, typ); }); }); }catch(e){} }
 async function selectPrediction(placeId, type){ hideAllDropdowns(); let tokenForDetails=recvSession; try{ let res=await fetch('https://places.googleapis.com/v1/places/'+placeId+'?sessionToken='+encodeURIComponent(tokenForDetails||''), { method:'GET', headers:{ 'X-Goog-Api-Key': GOOGLE_API_KEY, 'X-Goog-FieldMask':'addressComponents,formattedAddress' } }); let data=await res.json(); let comps=data.addressComponents||[]; let streetNum='', route='', city='', state='', zip='', zipSuffix='', apt=''; comps.forEach(function(c){ let tt=c.types||[]; if(tt.includes('street_number')) streetNum=c.longText||c.shortText||''; if(tt.includes('route')) route=c.longText||c.shortText||''; if(tt.includes('locality')) city=c.longText||''; if(tt.includes('postal_town')) city=c.longText||''; if(tt.includes('administrative_area_level_1')) state=c.shortText||''; if(tt.includes('postal_code')) zip=c.longText||c.shortText||''; if(tt.includes('postal_code_suffix')) zipSuffix=c.longText||c.shortText||''; if(tt.includes('subpremise')) apt=c.longText||c.shortText||''; }); if(zip && zipSuffix && !zip.includes('-')) zip=zip+'-'+zipSuffix; let street=(streetNum+' '+route).trim(); if(type==='from'){ if(street) document.getElementById('fromAddr').value=street; if(city) document.getElementById('fromCity').value=city; if(state) document.getElementById('fromState').value=state; if(zip) document.getElementById('fromZip').value=zip; if(apt) document.getElementById('fromApt').value=apt; } else { if(street) document.getElementById('toAddr').value=street; if(city) document.getElementById('toCity').value=city; if(state) document.getElementById('toState').value=state; if(zip) document.getElementById('toZip').value=zip; } lastRecvSuggestions=[]; recvSession=null; scheduleLiveUpdate(); }catch(e){ lastRecvSuggestions=[]; recvSession=null; } }
+
+/* --- 17. WEIGHT + BOX SIZE - figures out billable weight, and shows it live --- */
 function num(id){let el=document.getElementById(id); return el ? (parseFloat(el.value)||0) : 0;}
 function val(id){ let el=document.getElementById(id); return el ? el.value.trim() : ''; }
 function calcWeight(){let a=num('lbs')+num('oz')/16, d=num('len')*num('wid')*num('hei')/139, b=Math.max(a,d,0.1); return {a:a,d:d,b:b}}
 function renderWeight(){if(!document.getElementById('billable'))return; let s=calcWeight(); document.getElementById('billable').textContent=s.b.toFixed(2)+' lb'; document.getElementById('dim').textContent=s.d.toFixed(2)+' lb';}
+
+/* --- 18. PACKAGE TYPES - Flat Rate boxes, envelopes, tubes. Picking one locks the size and only shows that carrier --- */
 const PKG_TYPES = {
   custom:{carrier:null,lock:false,note:''},
   envelope:{carrier:null,lock:false,note:'Enter your envelope / soft pack size. Size stays editable.'},
@@ -174,6 +212,8 @@ function applyPkgType(){
   if(lastRates.length) drawRates(lastRates);
   else scheduleLiveUpdate();
 }
+
+/* --- 19. PRICE LIST - takes the live prices, figures out Member / Guest / Owner price, picks CHEAPEST and BEST, draws the cards --- */
 function togglePrice(){showMember=!showMember; updatePriceToggleUI(); if(lastRates.length) drawRates(lastRates);}
 function setSort(mode){ sortMode=mode; selectedIdx=0; if(lastRates.length) drawRates(lastRates); }
 function selectRate(i, price, carrier, service, isPickup){ selectedIdx=i; drawRates(lastRates); }
@@ -186,7 +226,6 @@ function drawRates(warpRates){
     rows=warpRates.map((r,idx)=>{
       let warpCost=Number(r.price||0);
       let retail=Number(r.retail||0);
-      // Only treat retail as valid savings reference if it is actually higher than your wholesale cost
       let hasRetail = retail > warpCost && retail > 0;
       return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:warpCost, savePct:0, hasRetail:hasRetail};
     });
@@ -203,7 +242,6 @@ function drawRates(warpRates){
         showPrice = Math.max(raw, floor);
         savePct = Math.round((1 - showPrice/retail)*1000)/10;
       } else {
-        // Never cap below floor — ensure at least $2.00 profit after Stripe fees
         showPrice = floor;
         savePct = showMember ? 31 : 10;
       }
@@ -285,11 +323,17 @@ function drawRates(warpRates){
   }).join('');
   list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
+
+/* --- 20. GET LIVE RATES - asks the server for live prices, shows "no live rates" if API is not connected - never shows fake prices --- */
 async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=val('fromZip')+'-'+val('toZip')+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:val('fromZip'),to_zip:val('toZip'),weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),to_residential:true,package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(!res.ok || data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, retail:r.retail, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent= (currentLang==='es' ? 'Tarifas en vivo actualizadas en ' : 'Live rates updated in ')+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent=t('get_rates'); if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'No se pudieron obtener tarifas en vivo.' : 'Could not get live rates.')+'</b><p>'+e.message+'</p><p>'+(currentLang==='es' ? 'No se muestran precios de prueba.' : 'No demo prices shown.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Error al obtener tarifas en vivo.' : 'Error getting live rates.';}}
 function scheduleLiveUpdate(){renderWeight(); let st=document.getElementById('liveStatus'); if(st) st.textContent= currentLang==='es' ? 'Escribiendo… actualizando tarifas en vivo en un momento…' : 'Typing… updating live rates in a moment…'; if(liveTimer) clearTimeout(liveTimer); liveTimer=setTimeout(()=>{showRates();}, 800);}
+
+/* --- 21. CARD TYPING HELPERS - adds spaces to card number, slash to expiry --- */
 function formatCard(el){ let v=el.value.replace(/\D/g,'').slice(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
 function formatExp(el){ let v=el.value.replace(/\D/g,'').slice(0,4); if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }
 function formatCvc(el){ el.value=el.value.replace(/\D/g,'').slice(0,4); }
+
+/* --- 22. CHECKOUT - checks both addresses are full, builds the order, shows the summary, goes to checkout page --- */
 function openCheckout(price,carrier,service,isPickup){
   let fromName=val('fromName'), fromAddr=val('fromAddr'), fromApt=val('fromApt'), fromCity=val('fromCity'), fromState=val('fromState'), fromZip=val('fromZip');
   let toName=val('toName'), toAddr=val('toAddr'), toCity=val('toCity'), toState=val('toState'), toZip=val('toZip');
@@ -320,6 +364,8 @@ function openCheckout(price,carrier,service,isPickup){
   if(em && user && user.email && !em.value) em.value=user.email;
   go('checkout');
 }
+
+/* --- 23. PAY - checks email / name / ZIP, then hands it to Stripe --- */
 function processPayment(){
   let msg=document.getElementById('coMsg');
   let email=val('coEmail');
@@ -337,6 +383,8 @@ function processPayment(){
   if(typeof window.doStripePay==='function'){ window.doStripePay(); } else { if(msg) msg.textContent='Stripe not loaded yet - reload page and try again.'; if(btn){ btn.disabled=false; btn.textContent='Pay $'+pendingOrder.price.toFixed(2)+' →'; } }
 }
 function buyLabel(price,carrier,service,isPickup){ openCheckout(price,carrier,service,isPickup); }
+
+/* --- 24. SHIPMENTS LIST - shows your past shipments, PAID or UNPAID, and the Get Label button --- */
 function getLabelForShipment(pid){ alert('Label for this Paid shipment: Stripe payment '+pid+' is confirmed. Label PDF comes from the carrier buy-label step - we wire WARP / USPS / FedEx buy next, then this button will download the PDF. For now this shipment is saved as PAID.'); }
 function getLabelForShipmentByIndex(idx){
   ships = JSON.parse(localStorage.getItem('s67')||'[]');
@@ -345,5 +393,7 @@ function getLabelForShipmentByIndex(idx){
 }
 function renderShips(){ships = JSON.parse(localStorage.getItem('s67')||'[]'); let el=document.getElementById('shipList'); if(!el) return; if(!ships.length){el.innerHTML='<div class="card">'+t('shipments_empty')+'</div>'; return;} el.innerHTML=ships.map((s,si)=>{ let c; if(s.carrier){ c={carrier:s.carrier, service:s.service||'Parcel', isPickup:!!s.isPickup}; } else { c=cleanService(s.service||s.to||''); } let name = c.carrier===K3 ? c.service : c.carrier+' '+c.service; let fromTxt = s.fromName ? s.fromName+' - '+s.fromCity+', '+s.fromState : (s.fromZip||''); let toTxt = s.toName ? s.toName+' - '+s.toCity+', '+s.toState : (s.to||'Package'); return '<div class="ship-row"><div class="ship-left">'+carrierLogo(c.carrier)+'<div><b>'+toTxt+'</b><div style="margin-top:4px">'+(s.status==='PAID' ? '<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">PAID via Stripe</span> <button type="button" class="btn2" style="padding:4px 10px;font-size:12px;margin-left:6px" onclick="getLabelForShipmentByIndex('+si+')">Get Label →</button>' : '<span style="background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800">UNPAID</span>')+'</div><div style="color:#475569">'+name+(c.isPickup?' <span class="pickup-tag">Pickup</span>':'')+' • '+s.date+'</div><div style="color:#64748b;font-size:13px">'+t('from_label')+' '+fromTxt+'</div></div></div><b>$'+Number(s.price).toFixed(2)+'</b></div>';}).join('');}
 async function testApi(){let out=document.getElementById('apiOut'); out.textContent='Asking server…'; try{let r=await fetch('/api/status'); let j=await r.json(); out.textContent=JSON.stringify(j,null,2);}catch(e){out.textContent='ERROR: '+e.message;}}
+
+/* --- 25. START UP - when the page first loads: watch the address / weight boxes, start at top, check API, set language --- */
 ['fromName','fromAddr','fromApt','fromCity','fromState','fromZip','toName','toAddr','toCity','toState','toZip','lbs','oz','len','wid','hei'].forEach(id=>{let el=document.getElementById(id); if(el){el.addEventListener('input',scheduleLiveUpdate); el.addEventListener('change',scheduleLiveUpdate);}});
 if('scrollRestoration' in history) history.scrollRestoration='manual'; window.scrollTo(0,0); updateTop(); renderWeight(); checkApi(); loadGoogleKey(); updateTierBadge(); updateBanners(); updatePriceToggleUI(); updateOwnerTestBtn(); setLang(currentLang); window.addEventListener('load',()=>{ window.scrollTo(0,0); });
