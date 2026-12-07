@@ -104,6 +104,21 @@ const server = http.createServer(async (req, res)=>{
           else if(cl.includes('fedex')) retail = findFedExRetailFor(service, fedexList);
           return { carrier, service, price, retail, eta };
         });
+        // DEDUPE: WARP sends same service multiple times (same price, different package). Keep 1 per carrier+service, lowest price.
+        {
+          let byKey = new Map();
+          for(let r of rates){
+            let key = String(r.carrier||'').toLowerCase().replace(/[^a-z0-9]/g,'') + '|' + String(r.service||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+            if(!byKey.has(key)) byKey.set(key, r);
+            else {
+              let prev = byKey.get(key);
+              // Keep lowest price, keep highest retail so discount stays correct
+              if(Number(r.price) < Number(prev.price)) prev.price = r.price;
+              if(Number(r.retail) > Number(prev.retail||0)) prev.retail = r.retail;
+            }
+          }
+          rates = [...byKey.values()];
+        }
         // Also add direct retail-only USPS/FedEx if WARP missed them - so retail still shows
         // No demo prices - only real Work + Retail
         res.writeHead(200, {'Content-Type':'application/json'});
