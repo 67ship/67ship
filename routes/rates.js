@@ -154,9 +154,9 @@ async function getFedExRetail(incoming){
       let isListDetail = (r)=>{
         let outer = String(r.rateType||'').toUpperCase();
         let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
-        let combined = outer + ' ' + inner;
-        if(combined.includes('ACCOUNT')) return false;
-        return combined.includes('LIST');
+        if(inner.includes('LIST')) return true;
+        if(outer.includes('LIST') && !outer.includes('ACCOUNT')) return true;
+        return false;
       };
       // Only use verified LIST details; never fall back to discounted ACCOUNT rates as "retail"
       let pick = null;
