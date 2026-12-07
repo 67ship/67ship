@@ -300,6 +300,6 @@ body.sidebar-collapsed header{margin-left:64px}
 .lang-inner, .top{max-width:1100px;margin-left:auto;margin-right:auto;padding-left:16px !important;padding-right:16px !important;box-sizing:border-box}
 .logo{margin-left:0 !important}
 .lang-btn:first-child{margin-left:0 !important}
-.lang-inner{padding-left:50px !important}
+.lang-inner{padding-left:49px !important}
 .lang-btn{width:110px !important;text-align:center !important;justify-content:center !important;background:#2563eb !important;color:#fff !important;border-color:#2563eb !important;white-space:nowrap !important;box-sizing:border-box !important}
 .lang-btn.active{background:#1d4ed8 !important;color:#fff !important}
