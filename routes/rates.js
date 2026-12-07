@@ -192,4 +192,4 @@ async function getWARPQuote(incoming){
   }catch(e){ return { options:[], error:e.message }; }
 }
 
-module.exports = { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, normStr, carrierFromText };
+module.exports = { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, normStr, carrierFromText, getWARPQuote };
