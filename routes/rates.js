@@ -216,7 +216,9 @@ function findFedExRetailFor(warpService, fedexList){
     // When residential is true, 【entity-FedEx¦canonical_name=FedEx】 returns 【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】 instead of 【entity-FEDEX_GROUND¦canonical_name=FedEx】
     let mHome = fedexList.find(x=> x.rawService==='【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】' && x.retail>0);
     if(mHome) return mHome.retail;
-    want='【entity-FEDEX_GROUND¦canonical_name=FedEx】';
+    let mHome2 = fedexList.find(x=> x.rawService==='GROUND_HOME_DELIVERY' && x.retail>0);
+    if(mHome2) return mHome2.retail;
+    want='FEDEX_GROUND';
   }
   else if(ws.includes('internationalpriority')) want='【entity-FEDEX_INTERNATIONAL_PRIORITY¦canonical_name=FedEx】';
   else if(ws.includes('internationaleconomy')) want='【entity-FEDEX_INTERNATIONAL_ECONOMY¦canonical_name=FedEx】';
