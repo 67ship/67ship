@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + REAL-LOGO-SAME-SIZE - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + REAL-LOGO-BIGGER - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -209,7 +209,7 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 header{position:relative}
 .grid3{grid-template-columns:1fr}.nav{display:none}
 .top{height:auto;min-height:108px;padding:10px 12px;align-items:flex-start}
-.logo-mark{width:66px !important;height:66px !important;font-size:36px}
+.logo-mark{width:90px !important;height:90px !important;font-size:36px}
 .logo-word{font-size:41px;letter-spacing:0.75px;margin-left:-1.5px}
 .user-area{flex-direction:column;align-items:flex-end;gap:6px}
 .user-line{max-width:220px;font-size:13px;justify-content:flex-end}
@@ -307,7 +307,7 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
 /* REAL LOGO - glossy 67app.png, same height as old 67 box, square so no crop/stretch */
 .logo-mark img, .side-logo-mark img, .m-67 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .logo-mark, .side-logo-mark, .m-67{position:relative;overflow:hidden;background:transparent !important;box-shadow:none !important;text-shadow:none !important}
-.logo-mark{width:72px !important;height:72px !important}
+.logo-mark{width:110px !important;height:110px !important}
 .side-logo-mark{width:80px !important;height:80px !important}
 .m-67{width:44px !important;height:44px !important}
 .logo-mark span, .side-logo-mark{position:relative;z-index:0}
