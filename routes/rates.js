@@ -7,8 +7,6 @@ const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
 const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
 const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
 const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
-const CARRIER_API_URL = process.env.CARRIER_API_URL || process.env.WARP_API_URL || process.env.WARP_URL || '';
-const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY || process.env.WARP_KEY || '';
 
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function carrierFromText(s){
@@ -194,4 +192,49 @@ async function getWARPQuote(incoming){
   }catch(e){ return { options:[], error:e.message }; }
 }
 
-module.exports = { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, normStr, carrierFromText, getWARPQuote };
+
+// --- SPLIT FIX: $2.37 / $0 bug ---
+// WARP sometimes sends price as {amount} not rate. Old code only read o.rate, so cost became 0,
+// then customer price became floor (0+2.30)/0.971 = $2.37 for EVERY service, owner became $0.
+// This helper reads ALL forms and drops $0-cost options - never show fake $2.37 / $0.
+function warpCostOf(o){
+  if(!o) return 0;
+  let v = (o.rate !== undefined && o.rate !== null) ? o.rate : (o.price !== undefined && o.price !== null ? (typeof o.price === 'object' ? (o.price.amount ?? o.price.total ?? o.price.value ?? 0) : o.price) : (o.total ?? o.amount ?? 0));
+  let n = Number(v || 0);
+  return (isFinite(n) && n > 0) ? n : 0;
+}
+function warpServiceOf(o){ return o.serviceLevel || o.name || o.service || 'Parcel'; }
+function warpEtaOf(o){ return o.estimatedDeliveryDate ? 'Arrives ' + String(o.estimatedDeliveryDate).slice(0,10) : (o.eta || o.deliveryDays || o.transit || ''); }
+async function handleRates(req, res, pathname){
+  if(pathname !== '/api/rates') return false;
+  if(req.method !== 'POST'){ res.writeHead(405, {'Content-Type':'application/json'}); res.end(JSON.stringify({error:'POST only'})); return true; }
+  let body=''; req.on('data', c=>body+=c); req.on('end', async ()=>{
+    try{
+      const d = JSON.parse(body||'{}');
+      const incoming = { from_zip: String(d.from_zip||d.fromZip||''), to_zip: String(d.to_zip||d.toZip||''), from_city: String(d.from_city||d.fromCity||''), from_state: String(d.from_state||d.fromState||''), to_city: String(d.to_city||d.toCity||''), to_state: String(d.to_state||d.toState||''), weight_lbs: Number(d.weight_lbs||d.weight||2), length: Number(d.length||10), width: Number(d.width||8), height: Number(d.height||6), package_type: String(d.package_type||d.packageType||'') };
+      // Retail lists (direct USPS + FedEx, for Member/Guest % off math in app.js)
+      let uspsList = [], fedexList = [];
+      try{ let u = await getUSPSRetail(incoming); uspsList = u.list || []; }catch(e){}
+      try{ let f = await getFedExRetail(incoming); fedexList = f.list || []; }catch(e){}
+      let w = await getWARPQuote(incoming);
+      let options = w.options || [];
+      let rates = [];
+      for(let o of options){
+        let cost = warpCostOf(o);
+        if(cost <= 0) continue; // DROP $0 - never turn it into $2.37 / $0
+        let svc = warpServiceOf(o);
+        let carrier = carrierFromText(svc);
+        let retail = 0;
+        if(carrier === 'USPS') retail = findUSPSRetailFor(svc, uspsList);
+        else if(carrier === 'FedEx') retail = findFedExRetailFor(svc, fedexList);
+        rates.push({ id: o.id || o.quoteId || '', carrier: carrier, service: svc, price: cost, retail: retail, eta: warpEtaOf(o), has_true_retail: retail > 0 });
+      }
+      res.writeHead(200, {'Content-Type':'application/json'});
+      if(rates.length){ res.end(JSON.stringify({ rates: rates, warp_status: w.status || 200 })); }
+      else { res.end(JSON.stringify({ rates: [], warp_status: w.status || 200, error: 'no_live_rates', warp_raw_preview: (w.raw_preview||'').slice(0,500), hint: 'WARP returned no priced options - no fake $2.37 shown' })); }
+    }catch(e){ res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({ error: String(e.message||e) })); }
+  });
+  return true;
+}
+
+module.exports = { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, normStr, carrierFromText, getWARPQuote, warpCostOf, handleRates };
