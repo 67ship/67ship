@@ -7,8 +7,6 @@ const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
 const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
 const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
 const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
-const CARRIER_API_URL = process.env.CARRIER_API_URL || process.env.WARP_API_URL || '';
-const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY || '';
 
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function carrierFromText(s){
@@ -189,7 +187,8 @@ async function getWARPQuote(incoming){
   try{
     let r = await fetch(CARRIER_API_URL, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json', 'apikey': CARRIER_API_KEY }, body: warpBody });
     let txt = await r.text(); let parsed={}; try{ parsed=JSON.parse(txt); }catch(e){}
-    let options = parsed.options || parsed.quotes || [];
+    let options = parsed.options || parsed.quotes || parsed.rates || parsed.data || parsed.results || parsed.shipments || (parsed.data && parsed.data.options) || (parsed.data && parsed.data.quotes) || (parsed.data && parsed.data.rates) || [];
+    if(!Array.isArray(options)) options = [];
     return { status:r.status, url_host: CARRIER_API_URL.split('/')[2]||'', options: options, raw_preview: String(txt||'').slice(0,2000), sent: JSON.parse(warpBody) };
   }catch(e){ return { options:[], error:e.message }; }
 }
