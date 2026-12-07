@@ -1,0 +1,12 @@
+{
+  "name": "67ship",
+  "version": "20.9.4",
+  "description": "67ship.com - Cheap shipping, without the hassle. Split layout Step 1",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "stripe": "^14.0.0"
+  }
+}
