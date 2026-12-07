@@ -7,6 +7,8 @@ const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
 const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
 const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
 const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
+const CARRIER_API_URL = process.env.CARRIER_API_URL || process.env.WARP_API_URL || '';
+const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY || '';
 
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function carrierFromText(s){
