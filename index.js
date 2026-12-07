@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + REAL-LOGO-67APP - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + REAL-LOGO-SAME-SIZE - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -209,7 +209,7 @@ footer{border-top:1px solid #e2e8f0;padding:32px 0;color:#64748b;text-align:cent
 header{position:relative}
 .grid3{grid-template-columns:1fr}.nav{display:none}
 .top{height:auto;min-height:108px;padding:10px 12px;align-items:flex-start}
-.logo-mark{width:72px;height:66px;font-size:36px}
+.logo-mark{width:66px !important;height:66px !important;font-size:36px}
 .logo-word{font-size:41px;letter-spacing:0.75px;margin-left:-1.5px}
 .user-area{flex-direction:column;align-items:flex-end;gap:6px}
 .user-line{max-width:220px;font-size:13px;justify-content:flex-end}
@@ -251,7 +251,7 @@ body.sidebar-collapsed .side-link .lbl{display:none}
 body.sidebar-collapsed #sidebar{width:64px;padding:14px 6px 10px}
 body.sidebar-collapsed main{margin-left:64px}
 body.sidebar-collapsed .side-logo{justify-content:center;padding:6px 0 14px}
-body.sidebar-collapsed .side-logo-mark{width:44px;height:42px;font-size:22px;border-radius:12px}
+body.sidebar-collapsed .side-logo-mark{width:42px !important;height:42px !important;font-size:22px;border-radius:12px}
 body.sidebar-collapsed .side-link{justify-content:center;padding:11px 0}
 body.sidebar-collapsed .side-link .lbl{display:none}
 body.sidebar-collapsed .side-collapse{padding:8px 2px;gap:2px;font-size:10px;border:0;background:transparent;justify-content:center}
@@ -304,18 +304,20 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
 .header-tagline p{color:#475569;font-size:16px;margin:0;line-height:1.5}
 @media(max-width:820px){ .header-tagline h1{font-size:21px;letter-spacing:-0.5px;margin:4px 0 2px} .header-tagline p{font-size:11px;line-height:1.3} }
 
-/* REAL LOGO - use your glossy 67app.png, not CSS copy */
+/* REAL LOGO - glossy 67app.png, same height as old 67 box, square so no crop/stretch */
 .logo-mark img, .side-logo-mark img, .m-67 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-.logo-mark, .side-logo-mark, .m-67{position:relative;overflow:hidden}
+.logo-mark, .side-logo-mark, .m-67{position:relative;overflow:hidden;background:transparent !important;box-shadow:none !important;text-shadow:none !important}
+.logo-mark{width:72px !important;height:72px !important}
+.side-logo-mark{width:80px !important;height:80px !important}
+.m-67{width:44px !important;height:44px !important}
 .logo-mark span, .side-logo-mark{position:relative;z-index:0}
 .logo-mark img, .side-logo-mark img, .m-67 img{z-index:1}
-.m-67{position:relative;overflow:hidden}
 </style>
 </head>
 <body>
 <div id="sidebar">
   <div class="side-logo" onclick="go('dash')">
-    <div class="side-logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'">67</div>
+    <div class="side-logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%)';this.parentElement.style.boxShadow='0 6px 18px rgba(249,115,22,.35)'">67</div>
   </div>
   <div class="side-nav">
     <button class="side-link" data-side="ship" onclick="sidebarGo('ship')"><span class="ico">📦</span><span class="lbl">Ship</span></button>
@@ -329,10 +331,10 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   <div class="side-bottom"><button class="side-help" onclick="go('support')" title="Support">💬</button></div>
 </div>
 
-<div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
+<div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%)';this.parentElement.style.boxShadow='0 6px 18px rgba(249,115,22,.35)'">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
 <div id="mobile-backdrop" onclick="toggleMobileMenu()"></div>
 <div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
-<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><div class="header-tagline"><h1 data-i18n="welcome_title">Ship Smart with <span class="orange">67ship</span></h1><p data-i18n="welcome_sub">Log in to get your best deal price. Member = 31% off retail.</p></div><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
+<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%)';this.parentElement.style.boxShadow='0 6px 18px rgba(249,115,22,.35)'"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><div class="header-tagline"><h1 data-i18n="welcome_title">Ship Smart with <span class="orange">67ship</span></h1><p data-i18n="welcome_sub">Log in to get your best deal price. Member = 31% off retail.</p></div><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
 <main>
 <div id="page-home">
 <div class="auth-hero">
