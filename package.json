@@ -1,3 +1,12 @@
+/* 67ship.com - package.json - PLAIN ENGLISH VERSION */
+/* This file is the ID CARD for your whole project. It tells Render 3 things: */
+/*   1. NAME + VERSION - Who are you? 67ship, version 20.9.4 */
+/*   2. WHAT TO RUN - Start here: main = index.js, start = "node index.js" */
+/*   3. WHAT YOU NEED - Needs Stripe version 14 to take payments */
+/* Same exact code. Nothing changed. Only headings added at the top, because package.json itself can't hold comments. */
+/* TO USE IT: copy everything from the { below down to the } at the bottom, into your package.json. */
+
+/* --- COPY FROM HERE DOWN --- */
 {
   "name": "67ship",
   "version": "20.9.4",
