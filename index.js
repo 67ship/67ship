@@ -102,8 +102,21 @@ const server = http.createServer(async (req, res)=>{
           let cl = String(carrier).toLowerCase();
           if(cl.includes('usps')) retail = findUSPSRetailFor(service, uspsList);
           else if(cl.includes('fedex')) retail = findFedExRetailFor(service, fedexList);
-          return { carrier, service, price, retail, eta };
+          let isPickup = !!(o.isPickup || o.is_pickup || o.pickup || o.isPickupService || (o.pickupType && String(o.pickupType).toLowerCase()!=='dropoff' && String(o.pickupType).toLowerCase()!=='drop_off'));
+          if(/pick\s?up/.test(String(o.service||o.serviceName||o.service_name||'').toLowerCase())) isPickup = true;
+          if(/pick\s?up/.test(String(o.serviceType||o.service_code||'').toLowerCase())) isPickup = true;
+          return { carrier, service, price, retail, eta, isPickup };
         });
+        // NO FEDEX PICKUP: drop any FedEx pickup option. Customer drops off, or calls FedEx themselves for pickup.
+        rates = rates.filter(r=>{
+          let isFedEx = String(r.carrier||'').toLowerCase().includes('fedex');
+          if(!isFedEx) return true;
+          if(r.isPickup) return false;
+          let svc = String(r.service||'').toLowerCase();
+          if(/pick\s?up/.test(svc)) return false;
+          return true;
+        });
+        // Also filter by original WARP pickup flags before mapping would be ideal, but service-name check covers WARP's naming.
         // DEDUPE: WARP sends same service multiple times (same price, different package). Keep 1 per carrier+service, lowest price.
         {
           let byKey = new Map();
