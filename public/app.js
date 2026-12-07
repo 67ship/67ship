@@ -183,9 +183,32 @@ function drawRates(warpRates){
   if(!warpRates.length){ list.innerHTML='<p class="small">No live rates returned for this size.</p>'; document.getElementById('starting').textContent='-'; return; }
   let rows;
   if(isShowingOwnerPrice()){
-    rows=warpRates.map((r,idx)=>({idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:Number(r.price||0), retail:Number(r.retail||0), showPrice:Number(r.price||0), savePct:0, hasRetail:!!r.retail}));
+    rows=warpRates.map((r,idx)=>{
+      let warpCost=Number(r.price||0);
+      let retail=Number(r.retail||0);
+      // Only treat retail as valid savings reference if it is actually higher than your wholesale cost
+      let hasRetail = retail > warpCost && retail > 0;
+      return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:warpCost, savePct:0, hasRetail:hasRetail};
+    });
   } else {
-    rows=warpRates.map((r,idx)=>{ let warpCost=Number(r.price||0); let retail=Number(r.retail||0); let hasRetail = retail>0; let floor=(warpCost+2.30)/0.971; let showPrice; let savePct; if(hasRetail){ let raw = showMember ? retail*0.69 : retail*0.90; showPrice=Math.max(raw,floor); if(showPrice>retail){ showPrice=retail; savePct=0; } else { savePct = Math.round((1 - showPrice/retail)*1000)/10; } } else { showPrice=floor; savePct = showMember ? 31 : 10; } return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct, hasRetail:hasRetail}; });
+    rows=warpRates.map((r,idx)=>{
+      let warpCost=Number(r.price||0);
+      let retail=Number(r.retail||0);
+      let floor=(warpCost+2.30)/0.971;
+      let hasRetail = retail > floor && retail > 0;
+      let showPrice;
+      let savePct;
+      if(hasRetail){
+        let raw = showMember ? retail*0.69 : retail*0.90;
+        showPrice = Math.max(raw, floor);
+        savePct = Math.round((1 - showPrice/retail)*1000)/10;
+      } else {
+        // Never cap below floor — ensure at least $2.00 profit after Stripe fees
+        showPrice = floor;
+        savePct = showMember ? 31 : 10;
+      }
+      return {idx:idx, carrier:r.carrier, service:r.service, eta:r.eta, isPickup:r.isPickup, warpCost:warpCost, retail:retail, showPrice:showPrice, savePct:savePct, hasRetail:hasRetail};
+    });
   }
   let pkgCarrier=getPkgCarrier();
   if(pkgCarrier){ rows=rows.filter(r=>r.carrier===pkgCarrier); }
@@ -201,7 +224,6 @@ function drawRates(warpRates){
       if(isShowingOwnerPrice()){
         let floor=(r.warpCost+2.30)/0.971;
         let cust=Math.max(r.retail*0.69, floor);
-        if(cust>r.retail) cust=r.retail;
         return { pct: (1-cust/r.retail)*100, saved: r.retail-cust };
       } else {
         return { pct: Number(r.savePct||0), saved: r.retail-r.showPrice };
@@ -235,9 +257,9 @@ function drawRates(warpRates){
     if(r.carrier===K1 && !name.includes('®')) name = name + '®';
     let saveLine;
     if(isShowingOwnerPrice()){
+      let floorPrice = (r.warpCost+2.30)/0.971;
       if(r.hasRetail){
         let want31 = r.retail*0.69;
-        let floorPrice = (r.warpCost+2.30)/0.971;
         let cust31 = Math.max(want31, floorPrice);
         let profit31 = cust31*0.971 - 0.30 - r.warpCost;
         if(want31 < floorPrice){
@@ -245,8 +267,13 @@ function drawRates(warpRates){
         } else {
           saveLine = t('owner_only') + ' • ' + r.carrier + ' Retail $' + r.retail.toFixed(2) + ' • Customer at 31% off: $' + cust31.toFixed(2) + ' • True profit after Stripe: $' + profit31.toFixed(2);
         }
-      } else { let fp=(r.warpCost+2.30)/0.971; let pp=fp*0.971-0.30-r.warpCost; saveLine = t('owner_only') + ' • My Cost $' + r.warpCost.toFixed(2) + ' • Customer price $' + fp.toFixed(2) + ' • True profit after Stripe: $' + pp.toFixed(2); }
-    } else { saveLine = r.hasRetail ? t('save_line')+' $'+(r.retail-r.showPrice).toFixed(2)+' ('+Number(r.savePct).toFixed(1)+'% ) • '+t('deepest') : 'Best deal price'; }
+      } else {
+        let pp = floorPrice*0.971 - 0.30 - r.warpCost;
+        saveLine = t('owner_only') + ' • My Cost $' + r.warpCost.toFixed(2) + ' • Customer price $' + floorPrice.toFixed(2) + ' • True profit after Stripe: $' + pp.toFixed(2);
+      }
+    } else {
+      saveLine = r.hasRetail ? t('save_line')+' $'+(r.retail-r.showPrice).toFixed(2)+' ('+Number(r.savePct).toFixed(1)+'% ) • '+t('deepest') : 'Best deal price';
+    }
     let retailLine = !r.hasRetail ? '' : '<div class="ps-retail">$'+r.retail.toFixed(2)+' retail</div>';
     let pickup = r.isPickup ? ' <span class="pickup-tag">Pickup</span>' : '';
     let isSel = (selectedIdx===r.idx) ? ' selected' : '';
@@ -258,7 +285,7 @@ function drawRates(warpRates){
   }).join('');
   list.innerHTML = sortHtml + '<div class="ps-wrap">'+cards+'</div>';
 }
-async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=val('fromZip')+'-'+val('toZip')+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:val('fromZip'),to_zip:val('toZip'),weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(!res.ok || data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, retail:r.retail, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent= (currentLang==='es' ? 'Tarifas en vivo actualizadas en ' : 'Live rates updated in ')+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent=t('get_rates'); if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'No se pudieron obtener tarifas en vivo.' : 'Could not get live rates.')+'</b><p>'+e.message+'</p><p>'+(currentLang==='es' ? 'No se muestran precios de prueba.' : 'No demo prices shown.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Error al obtener tarifas en vivo.' : 'Error getting live rates.';}}
+async function showRates(){let s=calcWeight(); renderWeight(); let list=document.getElementById('rateList'); let st=document.getElementById('liveStatus'); let btn=document.getElementById('ratesBtn'); let pkgSel=document.getElementById('pkgType'); let pkgVal=pkgSel?pkgSel.value:'custom'; let key=val('fromZip')+'-'+val('toZip')+'-'+s.b.toFixed(2)+'-'+num('len')+'x'+num('wid')+'x'+num('hei')+'-'+(showMember?'M':'G')+'-'+getRetailMultiplier()+'-'+(isShowingOwnerPrice()?'OWNER':'CUST')+'-'+pkgVal; if(st) st.textContent= currentLang==='es' ? 'Actualizando tarifas en vivo…' : 'Updating live rates…'; if(list) list.innerHTML='<p class="small"><span class="spinner"></span>'+(currentLang==='es' ? 'Buscando paqueterías en vivo…' : 'Checking live carriers…')+'</p>'; if(btn) btn.textContent= currentLang==='es' ? 'Buscando tarifas…' : 'Getting Live Rates… Please wait'; let start=Date.now(); try{let res=await fetch('/api/rates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_zip:val('fromZip'),to_zip:val('toZip'),weight_lbs:s.a,length:num('len'),width:num('wid'),height:num('hei'),from_city:val('fromCity'),from_state:val('fromState'),to_city:val('toCity'),to_state:val('toState'),to_residential:true,package_type:pkgVal})}); let data=await res.json(); if(btn) btn.textContent=t('get_rates'); if(!res.ok || data.demo || data.error || data.reason){ if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.')+'</b><p>'+(data.reason||data.error||'Check Render Environment: CARRIER_API_URL and CARRIER_API_KEY must be set.')+'</p><p style="color:#991b1b">'+(currentLang==='es' ? 'No se muestran precios de prueba. Solo aparecerán precios en vivo de la API.' : 'No demo prices shown. Only live API prices will appear here.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo - API no conectada.' : 'No live rates - API not connected.'; return;} let rates=data.rates||[]; if(!rates.length){if(list) list.innerHTML='<pre>'+JSON.stringify(data,null,2).slice(0,3000)+'</pre>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Sin tarifas en vivo para este tamaño.' : 'No live rates for this size.'; return;} let cleaned=rates.map(r=>{let c=cleanService(r.service); return {carrier:c.carrier, service:c.service, isPickup:c.isPickup, price:r.price, retail:r.retail, eta:r.eta};}); lastKey=key; selectedIdx=0; drawRates(cleaned); if(st) st.textContent= (currentLang==='es' ? 'Tarifas en vivo actualizadas en ' : 'Live rates updated in ')+((Date.now()-start)/1000).toFixed(1)+'s - '+new Date().toLocaleTimeString();}catch(e){ if(btn) btn.textContent=t('get_rates'); if(list) list.innerHTML='<div class="card" style="border-color:#fecaca"><b>'+(currentLang==='es' ? 'No se pudieron obtener tarifas en vivo.' : 'Could not get live rates.')+'</b><p>'+e.message+'</p><p>'+(currentLang==='es' ? 'No se muestran precios de prueba.' : 'No demo prices shown.')+'</p></div>'; if(document.getElementById('starting')) document.getElementById('starting').textContent='-'; if(st) st.textContent= currentLang==='es' ? 'Error al obtener tarifas en vivo.' : 'Error getting live rates.';}}
 function scheduleLiveUpdate(){renderWeight(); let st=document.getElementById('liveStatus'); if(st) st.textContent= currentLang==='es' ? 'Escribiendo… actualizando tarifas en vivo en un momento…' : 'Typing… updating live rates in a moment…'; if(liveTimer) clearTimeout(liveTimer); liveTimer=setTimeout(()=>{showRates();}, 800);}
 function formatCard(el){ let v=el.value.replace(/\D/g,'').slice(0,16); el.value=v.replace(/(.{4})/g,'$1 ').trim(); }
 function formatExp(el){ let v=el.value.replace(/\D/g,'').slice(0,4); if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); el.value=v; }
