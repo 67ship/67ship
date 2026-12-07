@@ -99,7 +99,24 @@ async function getFedExRetail(incoming){
     let shipTs = shipDate.getFullYear()+'-'+pad2(shipDate.getMonth()+1)+'-'+pad2(shipDate.getDate())+'T'+pad2(shipDate.getHours())+':'+pad2(shipDate.getMinutes())+':00'+sign+oh+':'+om;
     let fedexPkgMap = { fedex_env:'FEDEX_ENVELOPE', fedex_pak:'FEDEX_PAK', fedex_small:'FEDEX_SMALL_BOX', fedex_medium:'FEDEX_MEDIUM_BOX', fedex_large:'FEDEX_LARGE_BOX', fedex_xlarge:'FEDEX_EXTRA_LARGE_BOX', fedex_tube:'FEDEX_TUBE' };
     let fedexPkg = fedexPkgMap[String(incoming.package_type||'')] || '';
-    let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST','ACCOUNT'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
+
+    let shipperAddr = { postalCode: String(incoming.from_zip||''), countryCode: 'US' };
+    if(incoming.from_city) shipperAddr.city = String(incoming.from_city);
+    if(incoming.from_state) shipperAddr.stateOrProvinceCode = String(incoming.from_state);
+
+    let isResidential = incoming.to_residential !== false;
+    let recipientAddr = { postalCode: String(incoming.to_zip||''), countryCode: 'US', residential: isResidential };
+    if(incoming.to_city) recipientAddr.city = String(incoming.to_city);
+    if(incoming.to_state) recipientAddr.stateOrProvinceCode = String(incoming.to_state);
+
+    // Request LIST rates so retail reflects true FedEx published retail (including residential/delivery area surcharges)
+    let baseShip = {
+      shipper: { address: shipperAddr },
+      recipient: { address: recipientAddr },
+      pickupType: 'USE_SCHEDULED_PICKUP',
+      rateRequestType: ['LIST'],
+      requestedPackageLineItems: [{ weight: { units: 'LB', value: weight }, dimensions: { length: len, width: wid, height: hei, units: 'IN' } }]
+    };
     if(fedexPkg){ baseShip.packagingType = fedexPkg; baseShip.shipmentSpecialServices = { specialServiceTypes:['FEDEX_ONE_RATE'] }; }
     let body = { requestedShipment:{ ...baseShip, shipTimestamp: shipTs } };
     if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
@@ -114,7 +131,6 @@ async function getFedExRetail(incoming){
       let svcType = rd.serviceType || '';
       let rated = rd.ratedShipmentDetails || [];
       let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; return Number(det.totalNetCharge||det.totalNetChargeWithDutiesAndTaxes||det.totalNetFedExCharge||det.totalCharge||det.netCharge||det.totalBaseCharge||0); };
-      let pick = null;
       let isListDetail = (r)=>{
         let outer = String(r.rateType||'').toUpperCase();
         let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
@@ -122,13 +138,12 @@ async function getFedExRetail(incoming){
         if(combined.includes('ACCOUNT')) return false;
         return combined.includes('LIST');
       };
+      // Only use verified LIST details; never fall back to discounted ACCOUNT rates as "retail"
+      let pick = null;
       for(let r of rated){ if(isListDetail(r) && priceOf(r)>0){ pick = r; break; } }
-      if(!pick && rated.length===1 && priceOf(rated[0])>0){ pick = rated[0]; }
-      if(!pick) for(let r of rated){ if(priceOf(r)>0){ pick = r; break; } }
-      if(!pick) pick = rated[0] || null;
       if(!pick) continue;
       let det = pick.shipmentRateDetail || pick || {};
-      let price = Number(det.totalNetCharge || det.totalNetChargeWithDutiesAndTaxes || det.totalNetFedExCharge || det.totalCharge || det.netCharge || 0);
+      let price = priceOf(pick);
       if(!price){
         let stack = [pick];
         let seen = new Set();
@@ -174,7 +189,12 @@ function findFedExRetailFor(warpService, fedexList){
   else if(ws.includes('priorityovernight')) want='FEDEX_PRIORITY_OVERNIGHT';
   else if(ws.includes('firstovernight')) want='FEDEX_FIRST_OVERNIGHT';
   else if(ws.includes('groundeconomy') || ws.includes('economy')) want='FEDEX_GROUND_ECONOMY';
-  else if(ws.includes('ground')) want='FEDEX_GROUND';
+  else if(ws.includes('ground')){
+    // When residential is true, FedEx returns FEDEX_HOME_DELIVERY instead of FEDEX_GROUND
+    let mHome = fedexList.find(x=> x.rawService==='FEDEX_HOME_DELIVERY' && x.retail>0);
+    if(mHome) return mHome.retail;
+    want='FEDEX_GROUND';
+  }
   else if(ws.includes('internationalpriority')) want='FEDEX_INTERNATIONAL_PRIORITY';
   else if(ws.includes('internationaleconomy')) want='FEDEX_INTERNATIONAL_ECONOMY';
   if(!want) return 0;
