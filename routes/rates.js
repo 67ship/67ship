@@ -154,7 +154,7 @@ async function getFedExRetail(incoming){
       let isListDetail = (r)=>{
         let outer = String(r.rateType||'').toUpperCase();
         let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
-        if(inner.includes('LIST')) return true;
+        return true;
         if(outer.includes('LIST') && !outer.includes('ACCOUNT')) return true;
         return false;
       };
