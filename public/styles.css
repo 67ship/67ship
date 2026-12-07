@@ -264,3 +264,8 @@ body.sidebar-collapsed header{margin-left:64px}
 .lang-inner, .top{max-width:1100px;margin-left:auto;margin-right:auto;padding-left:16px !important;padding-right:16px !important;box-sizing:border-box}
 .logo{margin-left:0 !important}
 .lang-btn:first-child{margin-left:0 !important}
+
+
+/* ESPANOL-ABOVE-67: slide Español right to sit directly above 67, don't move 67 */
+.lang-inner{padding-left:30px !important;}
+.lang-btn:first-child{margin-left:0 !important;}
