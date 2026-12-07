@@ -1,8 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 SPLIT STEP 1 - Thin server, routes/ + public/
-// Backend: routes/stripe.js + routes/rates.js
-// Frontend: public/index.html + public/styles.css + public/i18n.js + public/app.js + public/stripe-checkout.js
-// Images: public/images/67app.png, ups.png, fedex.png, usps.png
-// DO NOT put API keys here - keys live ONLY in Render Environment
+// index.js - 67ship.com
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -20,11 +16,9 @@ function sendFile(res, filePath, type){
 }
 const types = { '.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml', '.webp':'image/webp' };
 
-
 function extractWarpPrice(o){
   if(o==null) return 0;
   if(typeof o==='number') return o;
-  // Direct keys WARP might use - check all, not just price/total/cost
   const keys = ['price','total','totalPrice','total_price','total_amount','totalAmount','cost','amount','rate','charge','totalCharge','total_charge','net','netCharge','quote','total_cost','totalCost','shipping_cost','shippingCost','grandTotal','grand_total'];
   for(let k of keys){
     let v = o[k];
@@ -39,12 +33,10 @@ function extractWarpPrice(o){
       }
     }
   }
-  // Nested containers WARP sometimes uses
   for(let nest of ['pricing','quote','rateDetail','shipmentRateDetail','rate_detail','priceDetail','price_detail']){
     let nobj = o[nest];
     if(nobj && typeof nobj==='object'){ let r = extractWarpPrice(nobj); if(r>0) return r; }
   }
-  // Carrier/service may be under different names - handled by caller, price stays 0 if truly missing
   return 0;
 }
 
@@ -53,36 +45,34 @@ const server = http.createServer(async (req, res)=>{
     let _u = new URL(req.url||'/', 'http://x');
     if(await handleStripe(req, res, _u.pathname)) return;
   }catch(e){}
-  // Images: /images/67app.png -> public/images/67app.png
   if(req.url && req.url.startsWith('/images/')){
     const safe = path.basename(req.url.split('/images/')[1].split('?')[0]);
     return sendFile(res, path.join(__dirname, 'public', 'images', safe), types[path.extname(safe).toLowerCase()] || 'application/octet-stream');
   }
-  // Public static: /styles.css, /app.js, /i18n.js, /stripe-checkout.js
   if(req.url && (req.url.startsWith('/styles.css') || req.url.startsWith('/app.js') || req.url.startsWith('/i18n.js') || req.url.startsWith('/stripe-checkout.js'))){
     const name = req.url.split('?')[0].slice(1);
     return sendFile(res, path.join(__dirname, 'public', name), types[path.extname(name)] || 'text/plain');
   }
   if(req.url === '/api/config'){
     res.writeHead(200, {'Content-Type':'application/json'});
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.9.4 SPLIT STEP 1' }));
+    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.9.4' }));
     return;
   }
   if(req.url && req.url.startsWith('/api/usps-test')){
     let q={}; try{ let u=new URL(req.url,'http://x'); u.searchParams.forEach((v,k)=>q[k]=v); }catch(e){}
     let incoming={ from_zip: q.from||'91401', to_zip: q.to||'76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, usps, build:'PARCEL v20.9.4 SPLIT' })); return;
+    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, usps, build:'PARCEL v20.9.4' })); return;
   }
   if(req.url && req.url.startsWith('/api/fedex-test')){
     let q={}; try{ let u=new URL(req.url,'http://x'); u.searchParams.forEach((v,k)=>q[k]=v); }catch(e){}
     let incoming={ from_zip: q.from||'91401', to_zip: q.to||'76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
     let fedex = await getFedExRetail(incoming);
-    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, fedex, build:'PARCEL v20.9.4 SPLIT' })); return;
+    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, fedex, build:'PARCEL v20.9.4' })); return;
   }
   if(req.url === '/api/status'){
     res.writeHead(200, {'Content-Type':'application/json'});
-    res.end(JSON.stringify({ configured: !!(process.env.CARRIER_API_URL && process.env.CARRIER_API_KEY), hasWARP: !!(process.env.CARRIER_API_URL && process.env.CARRIER_API_KEY), hasUSPS: !!(process.env.USPS_CLIENT_ID && process.env.USPS_CLIENT_SECRET), hasFedEx: !!(process.env.FEDEX_CLIENT_ID && process.env.FEDEX_CLIENT_SECRET), build:'PARCEL v20.9.4 SPLIT STEP 1' }));
+    res.end(JSON.stringify({ configured: !!(process.env.CARRIER_API_URL && process.env.CARRIER_API_KEY), hasWARP: !!(process.env.CARRIER_API_URL && process.env.CARRIER_API_KEY), hasUSPS: !!(process.env.USPS_CLIENT_ID && process.env.USPS_CLIENT_SECRET), hasFedEx: !!(process.env.FEDEX_CLIENT_ID && process.env.FEDEX_CLIENT_SECRET), build:'PARCEL v20.9.4' }));
     return;
   }
   if(req.url === '/api/rates' && req.method === 'POST'){
@@ -107,7 +97,6 @@ const server = http.createServer(async (req, res)=>{
           if(/pick\s?up/.test(String(o.serviceType||o.service_code||'').toLowerCase())) isPickup = true;
           return { carrier, service, price, retail, eta, isPickup };
         });
-        // NO FEDEX PICKUP: drop any FedEx pickup option. Customer drops off, or calls FedEx themselves for pickup.
         rates = rates.filter(r=>{
           let isFedEx = String(r.carrier||'').toLowerCase().includes('fedex');
           if(!isFedEx) return true;
@@ -116,8 +105,6 @@ const server = http.createServer(async (req, res)=>{
           if(/pick\s?up/.test(svc)) return false;
           return true;
         });
-        // Also filter by original WARP pickup flags before mapping would be ideal, but service-name check covers WARP's naming.
-        // DEDUPE: WARP sends same service multiple times (same price, different package). Keep 1 per carrier+service, lowest price.
         {
           let byKey = new Map();
           for(let r of rates){
@@ -125,15 +112,12 @@ const server = http.createServer(async (req, res)=>{
             if(!byKey.has(key)) byKey.set(key, r);
             else {
               let prev = byKey.get(key);
-              // Keep lowest price, keep highest retail so discount stays correct
               if(Number(r.price) < Number(prev.price)) prev.price = r.price;
               if(Number(r.retail) > Number(prev.retail||0)) prev.retail = r.retail;
             }
           }
           rates = [...byKey.values()];
         }
-        // Also add direct retail-only USPS/FedEx if WARP missed them - so retail still shows
-        // No demo prices - only real Work + Retail
         res.writeHead(200, {'Content-Type':'application/json'});
         res.end(JSON.stringify({ rates, warp_status: warp.status||null, warp_error: warp.error||null, usps_retail_count: uspsList.length, fedex_retail_count: fedexList.length, fedex_status: fedex.status||null, fedex_error: fedex.error||null, usps_error: usps.error||null }));
       }catch(e){
@@ -143,11 +127,9 @@ const server = http.createServer(async (req, res)=>{
     });
     return;
   }
-  // Home page
   if(req.url === '/' || req.url.startsWith('/?')){
     return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
   }
-  // Fallback: serve public/index.html for SPA routes
   return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
 });
-server.listen(PORT, ()=> console.log('67ship SPLIT STEP 1 listening on '+PORT));
+server.listen(PORT, ()=> console.log('67ship listening on '+PORT));
