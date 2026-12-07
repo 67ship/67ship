@@ -1,4 +1,8 @@
-// routes/rates.js - USPS + FedEx RETAIL direct only - NO EasyPost
+/* 67ship.com - routes/rates.js - PLAIN ENGLISH VERSION */
+/* This file is just GET THE PRICES. It asks USPS + FedEx for their real RETAIL prices, and asks WARP for the cheap prices. */
+/* NO EasyPost in here. Same exact code. Nothing about how it works was changed. Only headings added. */
+
+/* --- 1. KEYS - All the keys live on Render, never in this file --- */
 // Env needed: USPS_CLIENT_ID, USPS_CLIENT_SECRET, FEDEX_CLIENT_ID, FEDEX_CLIENT_SECRET, FEDEX_ACCOUNT_NUMBER, CARRIER_API_URL, CARRIER_API_KEY
 let _fedexToken=''; let _fedexTokenExp=0;
 let _uspsToken=''; let _uspsTokenExp=0;
@@ -10,7 +14,10 @@ const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
 const CARRIER_API_URL = process.env.CARRIER_API_URL || process.env.WARP_API_URL || '';
 const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY || '';
 
+/* --- 2. NAME CLEANER - Makes names all lowercase with no spaces, so "Ground Advantage" and "groundadvantage" match --- */
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+/* --- 3. WHO IS THIS CARRIER? - Looks at the words and says USPS / UPS / FedEx / Parcel --- */
 function carrierFromText(s){
   let l = String(s||'').toLowerCase();
   if(l.includes('usps') || l.includes('us postal') || l.includes('united states postal')) return 'USPS';
@@ -18,9 +25,12 @@ function carrierFromText(s){
   if(l.includes('fedex') || l.includes('federal express')) return 'FedEx';
   return 'Parcel';
 }
+
+/* --- 4. GET USPS RETAIL PRICES - Asks USPS direct for RETAIL prices only --- */
 async function getUSPSRetail(incoming){
   if(!USPS_CLIENT_ID || !USPS_CLIENT_SECRET) return { list:[], error:'no_usps_keys' };
   try{
+    /* --- 4A. GET A USPS TOKEN - Like a hall pass, good for a little while, then we get a new one --- */
     let now = Date.now();
     if(!_uspsToken || now >= _uspsTokenExp){
       let form = new URLSearchParams({ grant_type:'client_credentials', client_id: USPS_CLIENT_ID, client_secret: USPS_CLIENT_SECRET });
@@ -30,6 +40,7 @@ async function getUSPSRetail(incoming){
       if(!tj.access_token) return { list:[], error:'usps_token_failed', status: tr.status, error_description: tj.error_description || tj.error || '', raw_token_response: String(rawT||'').slice(0,500) };
       _uspsToken = tj.access_token; _uspsTokenExp = now + ((Number(tj.expires_in||28800)-300)*1000);
     }
+    /* --- 4B. ASK USPS FOR PRICES - Send ZIPs, weight, box size. Ask for Ground Advantage, Priority, Express. RETAIL only. --- */
     let mailingDate = new Date().toISOString().slice(0,10);
     let pr = await fetch('https://apis.usps.com/prices/v3/total-rates/search', {
       method:'POST',
@@ -47,6 +58,7 @@ async function getUSPSRetail(incoming){
         processingCategory:'MACHINABLE'
       })
     });
+    /* --- 4C. READ USPS ANSWER - Pull out each service + its retail price into a clean list --- */
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
     let list = [];
@@ -66,6 +78,8 @@ async function getUSPSRetail(incoming){
     return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
   }catch(e){ return { list:[], error:e.message }; }
 }
+
+/* --- 5. FIND THE RIGHT USPS PRICE - WARP says "groundadvantage", we find the matching USPS retail price --- */
 function findUSPSRetailFor(warpService, uspsList){
   if(!uspsList || !uspsList.length) return 0;
   let ws = normStr(warpService); let want = '';
@@ -79,9 +93,11 @@ function findUSPSRetailFor(warpService, uspsList){
   return m ? m.retail : 0;
 }
 
+/* --- 6. GET FEDEX RETAIL PRICES - Asks FedEx direct for LIST prices. LIST = real published retail. --- */
 async function getFedExRetail(incoming){
   if(!FEDEX_CLIENT_ID || !FEDEX_CLIENT_SECRET) return { list:[], error:'no_fedex_keys' };
   try{
+    /* --- 6A. GET A FEDEX TOKEN - Like a hall pass, good for a little while, then we get a new one --- */
     let now = Date.now();
     if(!_fedexToken || now >= _fedexTokenExp){
       let form = new URLSearchParams({ grant_type:'client_credentials', client_id: FEDEX_CLIENT_ID, client_secret: FEDEX_CLIENT_SECRET });
@@ -91,6 +107,7 @@ async function getFedExRetail(incoming){
       if(!tj.access_token) return { list:[], error:'fedex_token_failed', status: tr.status, error_description: tj.error_description || tj.error || '', raw_token_response: String(rawT||'').slice(0,500) };
       _fedexToken = tj.access_token; _fedexTokenExp = now + ((Number(tj.expires_in||3600)-300)*1000);
     }
+    /* --- 6B. GET READY - Weight, box size, ship date (tomorrow at 10am, skip Sunday / Saturday) --- */
     let weight = Number(incoming.weight_lbs||2);
     let len = Number(incoming.length||10); let wid = Number(incoming.width||8); let hei = Number(incoming.height||6);
     let shipDate = new Date(); shipDate.setDate(shipDate.getDate()+1); shipDate.setHours(10,0,0,0); if(shipDate.getDay()===0) shipDate.setDate(shipDate.getDate()+1); if(shipDate.getDay()===6) shipDate.setDate(shipDate.getDate()+2);
@@ -100,6 +117,7 @@ async function getFedExRetail(incoming){
     let fedexPkgMap = { fedex_env:'FEDEX_ENVELOPE', fedex_pak:'FEDEX_PAK', fedex_small:'FEDEX_SMALL_BOX', fedex_medium:'FEDEX_MEDIUM_BOX', fedex_large:'FEDEX_LARGE_BOX', fedex_xlarge:'FEDEX_EXTRA_LARGE_BOX', fedex_tube:'FEDEX_TUBE' };
     let fedexPkg = fedexPkgMap[String(incoming.package_type||'')] || '';
 
+    /* --- 6C. FROM + TO ADDRESSES - Who is sending, who is getting it, is the house a home address? --- */
     let shipperAddr = { postalCode: String(incoming.from_zip||''), countryCode: 'US' };
     if(incoming.from_city) shipperAddr.city = String(incoming.from_city);
     if(incoming.from_state) shipperAddr.stateOrProvinceCode = String(incoming.from_state);
@@ -109,6 +127,7 @@ async function getFedExRetail(incoming){
     if(incoming.to_city) recipientAddr.city = String(incoming.to_city);
     if(incoming.to_state) recipientAddr.stateOrProvinceCode = String(incoming.to_state);
 
+    /* --- 6D. ASK FEDEX FOR PRICES - Ask for LIST only, so we get true retail with home + delivery fees included --- */
     // Request LIST rates so retail reflects true FedEx published retail (including residential/delivery area surcharges)
     let baseShip = {
       shipper: { address: shipperAddr },
@@ -122,6 +141,8 @@ async function getFedExRetail(incoming){
     if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
     let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
     if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; if(FEDEX_ACCOUNT_NUMBER) retryBody.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
+
+    /* --- 6E. READ FEDEX ANSWER - Only take LIST prices. Never use discounted ACCOUNT prices as "retail". --- */
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
     let list = [];
@@ -166,6 +187,8 @@ async function getFedExRetail(incoming){
     return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
   }catch(e){ return { list:[], error:e.message }; }
 }
+
+/* --- 7. FIND THE RIGHT FEDEX PRICE - WARP says "ground", we find the matching FedEx LIST price --- */
 function findFedExRetailFor(warpService, fedexList){
   if(!fedexList || !fedexList.length) return 0;
   let ws = normStr(warpService);
@@ -201,6 +224,8 @@ function findFedExRetailFor(warpService, fedexList){
   let m = fedexList.find(x=> x.rawService===want);
   return m ? m.retail : 0;
 }
+
+/* --- 8. GET WARP QUOTE - Asks WARP for the cheap prices, so we can show the discount vs retail --- */
 async function getWARPQuote(incoming){
   if(!CARRIER_API_URL || !CARRIER_API_KEY) return { options:[], error:'no_warp_keys' };
   let warpBody = JSON.stringify({ shipmentType:'PARCEL', pickupDate: new Date().toISOString().slice(0,10), pickupInfo:{ zipcode:String(incoming.from_zip||''), city:String(incoming.from_city||''), state:String(incoming.from_state||'') }, deliveryInfo:{ zipcode:String(incoming.to_zip||''), city:String(incoming.to_city||''), state:String(incoming.to_state||'') }, items:[{ name:'Box A', length:Number(incoming.length||10), width:Number(incoming.width||8), height:Number(incoming.height||6), sizeUnit:'IN', totalWeight:Number(incoming.weight_lbs||2), weightUnit:'lbs', quantity:1 }] });
