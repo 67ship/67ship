@@ -6,7 +6,9 @@ let currentLang = localStorage.getItem('lang67') || 'en';
 // I18N comes from i18n.js - no duplicate here
 
 function t(k){ if(I18N[currentLang] && I18N[currentLang][k]) return I18N[currentLang][k]; if(I18N['en'][k]) return I18N['en'][k]; return k; }
-function setLang(lang){ currentLang=lang; localStorage.setItem('lang67',lang); let tg=document.getElementById('langToggleBtn'); if(tg) tg.textContent = (lang==='en' ? 'Español' : 'English'); document.querySelectorAll('[data-i18n]').forEach(el=>{ let k=el.getAttribute('data-i18n'); let v=t(k); if(v && v!==k) el.textContent=v; }); document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ let k=el.getAttribute('data-i18n-ph'); let v=t(k); if(v && v!==k) el.placeholder=v; }); updatePriceToggleUI(); updateTierBadge(); updateBanners(); if(lastRates.length) drawRates(lastRates); }
+function toggleLang(){ setLang(currentLang==='en' ? 'es' : 'en'); }
+function setLang(lang){ currentLang=lang;
+localStorage.setItem('lang67',lang); let tg=document.getElementById('langToggleBtn'); if(tg) tg.textContent = (lang==='en' ? 'Español' : 'English'); document.querySelectorAll('[data-i18n]').forEach(el=>{ let k=el.getAttribute('data-i18n'); let v=t(k); if(v && v!==k) el.textContent=v; }); document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ let k=el.getAttribute('data-i18n-ph'); let v=t(k); if(v && v!==k) el.placeholder=v; }); updatePriceToggleUI(); updateTierBadge(); updateBanners(); if(lastRates.length) drawRates(lastRates); }
 let user = JSON.parse(localStorage.getItem('u67')||'null');
 function checkIsOwner(u){ if(!u) return false; let n=(u.name||'').toLowerCase(); let e=(u.email||'').toLowerCase(); if(u.isOwner) return true; if(n.includes('wesley') && n.includes('claggett')) return true; if(e==='wesley@67ship.com' || e==='sales@67ship.com' || e==='info@67ship.com') return true; return false; }
 if(user){ let shouldOwner = checkIsOwner(user); if(shouldOwner && !user.isOwner){ user.isOwner = true; localStorage.setItem('u67', JSON.stringify(user)); } }
