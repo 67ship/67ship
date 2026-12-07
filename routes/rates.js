@@ -75,7 +75,7 @@ async function getUSPSRetail(incoming){
         list.push({ carrier:'USPS', service: optClass, retail: retailVal, hasRetail: retailVal>0, productName: o.productName||'', description: o.description||'', rawService: optClass });
       }
     }
-    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,5000) };
   }catch(e){ return { list:[], error:e.message }; }
 }
 
