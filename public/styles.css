@@ -301,5 +301,5 @@ body.sidebar-collapsed header{margin-left:64px}
 .logo{margin-left:0 !important}
 .lang-btn:first-child{margin-left:0 !important}
 .lang-inner{padding-left:50px !important}
-.lang-btn:first-child{background:linear-gradient(90deg,#006847 33%,#ffffff 33% 66%,#ce1126 66%) !important;color:#0f172a !important;border-color:#006847 !important}
-.lang-btn:last-child{background:linear-gradient(90deg,#b22234 33%,#ffffff 33% 66%,#3c3b6e 66%) !important;color:#0f172a !important;border-color:#3c3b6e !important}
+.lang-btn{width:110px !important;text-align:center !important;justify-content:center !important;background:#2563eb !important;color:#fff !important;border-color:#2563eb !important;white-space:nowrap !important;box-sizing:border-box !important}
+.lang-btn.active{background:#1d4ed8 !important;color:#fff !important}
