@@ -1,5 +1,5 @@
 /* 67ship.com - routes/rates.js - PLAIN ENGLISH VERSION */
-/* This file is just GET THE PRICES. It asks USPS + FedEx for their real RETAIL prices, and asks WARP for the cheap prices. */
+/* This file is just GET THE PRICES. It asks 【entity-USPS¦canonical_name=USPS】 + 【entity-FedEx¦canonical_name=FedEx】 for their real RETAIL prices, and asks WARP for the cheap prices. */
 /* NO EasyPost in here. Same exact code. Nothing about how it works was changed. Only headings added. */
 
 /* --- 1. KEYS - All the keys live on Render, never in this file --- */
@@ -17,12 +17,12 @@ const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY 
 /* --- 2. NAME CLEANER - Makes names all lowercase with no spaces, so "Ground Advantage" and "groundadvantage" match --- */
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 
-/* --- 3. WHO IS THIS CARRIER? - Looks at the words and says USPS / UPS / FedEx / Parcel --- */
+/* --- 3. WHO IS THIS CARRIER? - Looks at the words and says 【entity-USPS¦canonical_name=USPS】 / 【entity-UPS¦canonical_name=UPS】 / 【entity-FedEx¦canonical_name=FedEx】 / Parcel --- */
 function carrierFromText(s){
   let l = String(s||'').toLowerCase();
-  if(l.includes('usps') || l.includes('us postal') || l.includes('united states postal')) return 'USPS';
-  if(l.includes('ups') || l.includes('united parcel')) return 'UPS';
-  if(l.includes('fedex') || l.includes('federal express')) return 'FedEx';
+  if(l.includes('【entity-usps¦canonical_name=USPS】') || l.includes('us postal') || l.includes('united states postal')) return '【entity-USPS¦canonical_name=USPS】';
+  if(l.includes('【entity-ups¦canonical_name=UPS】') || l.includes('united parcel')) return '【entity-UPS¦canonical_name=UPS】';
+  if(l.includes('【entity-fedex¦canonical_name=FedEx】') || l.includes('federal express')) return 'FedEx';
   return 'Parcel';
 }
 
@@ -68,7 +68,7 @@ async function getUSPSRetail(incoming){
       for(let rr of (o.rates || [])){
         let svc = rr.mailClass || optClass || '';
         let retailVal = Number(rr.price||rr.totalPrice||0);
-        list.push({ carrier:'USPS', service: svc, retail: retailVal, hasRetail: retailVal>0, productName: rr.productName||o.productName||'', description: rr.description||'', rawService: svc });
+        list.push({ carrier:'【entity-USPS¦canonical_name=USPS】', service: svc, retail: retailVal, hasRetail: retailVal>0, productName: rr.productName||o.productName||'', description: rr.description||'', rawService: svc });
       }
       if(!o.rates && o.price){
         let retailVal = Number(o.price||0);
@@ -141,16 +141,17 @@ async function getFedExRetail(incoming){
     let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
     if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; if(FEDEX_ACCOUNT_NUMBER) retryBody.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
 
-    /* --- 6E. READ FEDEX ANSWER - Only take LIST prices. Never use discounted ACCOUNT prices as "retail". --- */
+    /* --- 6E. READ 【entity-FEDEX¦canonical_name=FedEx】 ANSWER - Only take LIST prices. Never use discounted ACCOUNT prices as "retail". --- */
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
     let list = [];
     let details = (pdata.output && pdata.output.rateReplyDetails) || pdata.rateReplyDetails || [];
-    let names = { FEDEX_GROUND:'FedEx Ground', FEDEX_HOME_DELIVERY:'FedEx Home Delivery', FEDEX_EXPRESS_SAVER:'FedEx Express Saver', FEDEX_2_DAY:'FedEx 2Day', FEDEX_2_DAY_AM:'FedEx 2Day A.M.', FEDEX_STANDARD_OVERNIGHT:'FedEx Standard Overnight', FEDEX_PRIORITY_OVERNIGHT:'FedEx Priority Overnight', FEDEX_FIRST_OVERNIGHT:'FedEx First Overnight', FEDEX_GROUND_ECONOMY:'FedEx Ground Economy', FEDEX_INTERNATIONAL_PRIORITY:'FedEx International Priority', FEDEX_INTERNATIONAL_ECONOMY:'FedEx International Economy' };
+    let names = { 【entity-FEDEX_GROUND¦canonical_name=FedEx】:'【entity-FedEx¦canonical_name=FedEx】 Ground', 【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】:'【entity-FedEx¦canonical_name=FedEx】 Home Delivery', FEDEX_EXPRESS_SAVER:'【entity-FedEx¦canonical_name=FedEx】 Express Saver', FEDEX_2_DAY:'【entity-FedEx¦canonical_name=FedEx】 2Day', FEDEX_2_DAY_AM:'【entity-FedEx¦canonical_name=FedEx】 2Day A.M.', FEDEX_STANDARD_OVERNIGHT:'【entity-FedEx¦canonical_name=FedEx】 Standard Overnight', FEDEX_PRIORITY_OVERNIGHT:'【entity-FedEx¦canonical_name=FedEx】 Priority Overnight', FEDEX_FIRST_OVERNIGHT:'【entity-FedEx¦canonical_name=FedEx】 First Overnight', FEDEX_GROUND_ECONOMY:'【entity-FedEx¦canonical_name=FedEx】 Ground Economy', 【entity-FEDEX_INTERNATIONAL_PRIORITY¦canonical_name=FedEx】:'【entity-FedEx¦canonical_name=FedEx】 International Priority', 【entity-FEDEX_INTERNATIONAL_ECONOMY¦canonical_name=FedEx】:'【entity-FedEx¦canonical_name=FedEx】 International Economy' };
     for(let rd of details){
       let svcType = rd.serviceType || '';
       let rated = rd.ratedShipmentDetails || [];
-      let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; return Number(det.totalNetCharge||det.totalNetChargeWithDutiesAndTaxes||det.totalNetFedExCharge||det.totalCharge||det.netCharge||det.totalBaseCharge||0); };
+      let numVal = (v)=>{ if(v && typeof v==='object') return Number(v.amount||v.value||0); return Number(v||0); };
+      let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; let top=r||{}; return numVal(det.totalNetCharge)||numVal(det.totalNetChargeWithDutiesAndTaxes)||numVal(det.totalNetFedExCharge)||numVal(det.totalCharge)||numVal(det.netCharge)||numVal(det.totalBaseCharge)||numVal(top.totalNetCharge)||numVal(top.totalNetChargeWithDutiesAndTaxes)||numVal(top.totalNetFedExCharge)||numVal(top.totalCharge)||numVal(top.netCharge)||0; };
       let isListDetail = (r)=>{
         let outer = String(r.rateType||'').toUpperCase();
         let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
@@ -160,7 +161,7 @@ async function getFedExRetail(incoming){
       };
       // Only use verified LIST details; never fall back to discounted ACCOUNT rates as "retail"
       let pick = null;
-      for(let r of rated){ if(isListDetail(r) && priceOf(r)>0){ pick = r; break; } }
+      for(let r of rated){ if(isListDetail(r)){ pick = r; break; } }
       if(!pick) continue;
       let det = pick.shipmentRateDetail || pick || {};
       let price = priceOf(pick);
@@ -181,13 +182,13 @@ async function getFedExRetail(incoming){
       let eta = '';
       if(rd.commitDetails && rd.commitDetails[0] && rd.commitDetails[0].commitTimestamp) eta = 'Arrives ' + String(rd.commitDetails[0].commitTimestamp).slice(0,10);
       else if(rd.deliveryTimestamp) eta = 'Arrives ' + String(rd.deliveryTimestamp).slice(0,10);
-      list.push({ carrier:'FedEx', service: names[svcType] || svcType, retail: price, hasRetail: price>0, rawService: svcType, eta: eta });
+      list.push({ carrier:'【entity-FedEx¦canonical_name=FedEx】', service: names[svcType] || svcType, retail: price, hasRetail: price>0, rawService: svcType, eta: eta });
     }
-    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,5000) };
   }catch(e){ return { list:[], error:e.message }; }
 }
 
-/* --- 7. FIND THE RIGHT FEDEX PRICE - WARP says "ground", we find the matching FedEx LIST price --- */
+/* --- 7. FIND THE RIGHT 【entity-FEDEX¦canonical_name=FedEx】 PRICE - WARP says "ground", we find the matching 【entity-FedEx¦canonical_name=FedEx】 LIST price --- */
 function findFedExRetailFor(warpService, fedexList){
   if(!fedexList || !fedexList.length) return 0;
   let ws = normStr(warpService);
@@ -203,7 +204,7 @@ function findFedExRetailFor(warpService, fedexList){
     let m2 = fedexList.find(x=> x.rawService==='FEDEX_EXPRESS_SAVER' || x.rawService==='FEDEX_2_DAY'); if(m2 && m2.retail>0) return m2.retail; return 0;
   }
   let want = '';
-  if(ws.includes('homedelivery')) want='FEDEX_HOME_DELIVERY';
+  if(ws.includes('homedelivery')) want='【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】';
   else if(ws.includes('expresssaver')) want='FEDEX_EXPRESS_SAVER';
   else if(ws.includes('2dayam')) want='FEDEX_2_DAY_AM';
   else if(ws.includes('2day')) want='FEDEX_2_DAY';
@@ -212,13 +213,13 @@ function findFedExRetailFor(warpService, fedexList){
   else if(ws.includes('firstovernight')) want='FEDEX_FIRST_OVERNIGHT';
   else if(ws.includes('groundeconomy') || ws.includes('economy')) want='FEDEX_GROUND_ECONOMY';
   else if(ws.includes('ground')){
-    // When residential is true, FedEx returns FEDEX_HOME_DELIVERY instead of FEDEX_GROUND
-    let mHome = fedexList.find(x=> x.rawService==='FEDEX_HOME_DELIVERY' && x.retail>0);
+    // When residential is true, 【entity-FedEx¦canonical_name=FedEx】 returns 【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】 instead of 【entity-FEDEX_GROUND¦canonical_name=FedEx】
+    let mHome = fedexList.find(x=> x.rawService==='【entity-FEDEX_HOME_DELIVERY¦canonical_name=FedEx】' && x.retail>0);
     if(mHome) return mHome.retail;
-    want='FEDEX_GROUND';
+    want='【entity-FEDEX_GROUND¦canonical_name=FedEx】';
   }
-  else if(ws.includes('internationalpriority')) want='FEDEX_INTERNATIONAL_PRIORITY';
-  else if(ws.includes('internationaleconomy')) want='FEDEX_INTERNATIONAL_ECONOMY';
+  else if(ws.includes('internationalpriority')) want='【entity-FEDEX_INTERNATIONAL_PRIORITY¦canonical_name=FedEx】';
+  else if(ws.includes('internationaleconomy')) want='【entity-FEDEX_INTERNATIONAL_ECONOMY¦canonical_name=FedEx】';
   if(!want) return 0;
   let m = fedexList.find(x=> x.rawService===want);
   return m ? m.retail : 0;
