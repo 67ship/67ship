@@ -9,6 +9,7 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
 const { handleStripe } = require('./routes/stripe');
+const { buyWARPLabel } = require('./routes/labels');
 const { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, getWARPQuote } = require('./routes/rates');
 
 function sendFile(res, filePath, type){
@@ -75,7 +76,7 @@ const server = http.createServer(async (req, res)=>{
             if(carrier==='USPS') retail = findUSPSRetailFor(svc, uspsList);
             else if(carrier==='FedEx') retail = findFedExRetailFor(svc, fedexList);
             if(!retail && o.retail) retail = Number(o.retail||0);
-            rates.push({ carrier, service: svc, price, retail, eta: o.eta||o.deliveryDays||o.transit||'' });
+            rates.push({ id: o.id || o.quoteId || '', carrier, service: svc, price, retail, eta: o.eta||o.deliveryDays||o.transit||'' });
           }
         } else {
           for(let u of uspsList){ rates.push({ carrier:'USPS', service: u.service||u.rawService||'', price: Number(u.retail||0), retail: Number(u.retail||0), eta:'' }); }
@@ -88,6 +89,46 @@ const server = http.createServer(async (req, res)=>{
     return;
   }
   // Home page
+
+  if(req.url && req.url.startsWith('/api/buy-label') && req.method === 'POST'){
+    let body=''; req.on('data', c=>body+=c); req.on('end', async ()=>{
+      try{
+        const d = JSON.parse(body||'{}');
+        // Optional Stripe verification: if STRIPE_SECRET_KEY is set and paymentIntentId provided, verify it succeeded
+        if(d.paymentIntentId && process.env.STRIPE_SECRET_KEY){
+          try{
+            const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+            const pi = await stripe.paymentIntents.retrieve(String(d.paymentIntentId));
+            if(pi.status !== 'succeeded'){
+              res.writeHead(402, {'Content-Type':'application/json'});
+              res.end(JSON.stringify({ ok:false, error:'payment_not_confirmed', paymentStatus: pi.status }));
+              return;
+            }
+          }catch(e){
+            res.writeHead(500, {'Content-Type':'application/json'});
+            res.end(JSON.stringify({ ok:false, error:'stripe_verify_failed: '+String(e.message||e) }));
+            return;
+          }
+        }
+        const pickupDate = new Date().toISOString().slice(0,10);
+        const result = await buyWARPLabel({
+          quoteId: d.quoteId || d.id || '',
+          pickupDate: pickupDate,
+          pickupInfo: d.pickupInfo || { locationName: String(d.fromName||'67ship Sender'), contactName: String(d.fromName||'Sender'), contactPhone: String(d.fromPhone||''), address: { street: String(d.fromStreet||''), city: String(d.fromCity||''), state: String(d.fromState||''), zipcode: String(d.fromZip||'') }, timeWindow: { from: pickupDate+'T16:00:00.000Z', to: pickupDate+'T23:00:00.000Z' } },
+          deliveryInfo: d.deliveryInfo || { locationName: String(d.toName||'Receiver'), contactName: String(d.toName||'Receiver'), contactPhone: String(d.toPhone||''), address: { street: String(d.toStreet||''), city: String(d.toCity||''), state: String(d.toState||''), zipcode: String(d.toZip||'') }, timeWindow: { from: pickupDate+'T16:00:00.000Z', to: pickupDate+'T23:00:00.000Z' } },
+          items: d.items || [{ name:'Box A', length: Number(d.length||10), width: Number(d.width||8), height: Number(d.height||6), sizeUnit:'IN', totalWeight: Number(d.weight_lbs||d.weight||2), weightUnit:'lbs', quantity:1 }],
+        });
+        if(!result.ok){
+          res.writeHead(400, {'Content-Type':'application/json'});
+          res.end(JSON.stringify(result));
+          return;
+        }
+        res.writeHead(200, {'Content-Type':'application/json'});
+        res.end(JSON.stringify({ ok:true, trackingNumber: result.trackingNumber, orderId: result.orderId, shipmentIds: result.shipmentIds, orderNumber: result.orderNumber, proNumber: result.proNumber, payment: result.payment, raw: result.raw }));
+      }catch(e){ res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({ ok:false, error: String(e.message||e) })); }
+    });
+    return;
+  }
   if(req.url === '/' || req.url.startsWith('/?')){
     return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
   }
