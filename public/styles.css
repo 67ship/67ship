@@ -7,7 +7,7 @@ Here are the exact fixes in styles.css to make the homepage symmetrical:
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#0f172a}
 a{color:inherit}
 .lang-bar{background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:6px 0}
-.lang-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:#334155;padding:0 16px;box-sizing:border-box}
+.lang-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;font-weight:700;color:#334155;padding:0 16px 0 16px;box-sizing:border-box}
 .lang-btn{border:1.5px solid #0f172a;background:#fff;padding:4px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;color:#0f172a}
 .lang-btn.active{background:#0f172a;color:#fff}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(226,232,240,.6)}
@@ -82,19 +82,6 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 .card{border:2px solid #e2e8f0;border-radius:20px;padding:24px;background:#fff;height:100%;display:flex;flex-direction:column;justify-content:flex-start}
 .card b{font-size:19px}
 .card p{color:#475569;line-height:1.6;margin:8px 0 0}
-
-/* Symmetrical homepage layout */
-#page-home .home-container{max-width:1100px;margin:0 auto;padding:32px 0 48px}
-#page-home .home-split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
-#page-home .home-col-left,#page-home .home-col-right{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-#page-home .home-hero-copy{text-align:left}
-#page-home .home-hero-copy h1{margin:0 0 12px}
-#page-home .home-hero-copy p{margin:0}
-#page-home .auth-hero{max-width:none;margin:0;padding:0;text-align:left}
-#page-home .auth-card,#page-home .guest-box{max-width:none;width:100%;margin:0}
-#page-home .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center;margin:0;justify-content:stretch}
-#page-home .section{max-width:1100px;margin:36px auto 0;padding:36px 0 0}
-
 .box{max-width:640px;margin:40px auto;border:2px solid #0f172a;border-radius:24px;padding:28px;box-shadow:0 12px 40px rgba(15,23,42,.08);background:#fff}
 .ship-box{border:0;padding:0;box-shadow:none;background:transparent;border-radius:0;max-width:720px}
 label{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#334155;margin:16px 0 8px}
