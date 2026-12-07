@@ -1,4 +1,4 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + LANG-ALIGN - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
+// index.js - 67ship.com - BUILD: PARCEL v20.9.4 + STRIPE + FEDEX-RETAIL-FIX + SIDEBAR-BIG67 + REAL-LOGO-67APP - NO EasyPost - USPS + FedEx Retail - CHEAPEST=Lowest Price, BEST=Biggest Discount - Cheapest First - Cheapest To Most Expensive
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -63,7 +63,7 @@ a{color:inherit}
 .lang-btn{border:1.5px solid #0f172a;background:#fff;padding:4px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;color:#0f172a}
 .lang-btn.active{background:#0f172a;color:#fff}
 header{border-bottom:1px solid #e2e8f0;background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 rgba(226,232,240,.6)}
-.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:108px;gap:12px}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;min-height:108px;gap:12px;box-sizing:border-box}
 .logo{display:flex;align-items:center;gap:3px;text-decoration:none;cursor:pointer;flex-shrink:0}
 .logo-mark{width:78px;height:72px;background:linear-gradient(180deg,#ffab2e 0%,#f97316 55%,#ea580c 100%);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:21px;font-weight:900;font-size:39px;letter-spacing:-1.5px;box-shadow:0 6px 18px rgba(249,115,22,.35),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.15);text-shadow:0 1.5px 3px rgba(0,0,0,.20);position:relative;overflow:hidden;flex-shrink:0}
 .logo-mark::after{content:'';position:absolute;top:5px;left:8px;right:8px;height:21px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));border-radius:15px 15px 30px 30px}
@@ -298,12 +298,24 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   body.has-sidebar #sidebar .side-logo{justify-content:center}
   body.has-sidebar #sidebar .side-logo-mark{width:92px;height:80px;font-size:46px;border-radius:18px}
 }
+
+.header-tagline{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;padding:0 12px}
+.header-tagline h1{font-size:38px;letter-spacing:-1px;margin:8px 0 4px;line-height:1.1;font-weight:900;color:#0f172a}
+.header-tagline p{color:#475569;font-size:16px;margin:0;line-height:1.5}
+@media(max-width:820px){ .header-tagline h1{font-size:21px;letter-spacing:-0.5px;margin:4px 0 2px} .header-tagline p{font-size:11px;line-height:1.3} }
+
+/* REAL LOGO - use your glossy 67app.png, not CSS copy */
+.logo-mark img, .side-logo-mark img, .m-67 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.logo-mark, .side-logo-mark, .m-67{position:relative;overflow:hidden}
+.logo-mark span, .side-logo-mark{position:relative;z-index:0}
+.logo-mark img, .side-logo-mark img, .m-67 img{z-index:1}
+.m-67{position:relative;overflow:hidden}
 </style>
 </head>
 <body>
 <div id="sidebar">
   <div class="side-logo" onclick="go('dash')">
-    <div class="side-logo-mark">67</div>
+    <div class="side-logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'">67</div>
   </div>
   <div class="side-nav">
     <button class="side-link" data-side="ship" onclick="sidebarGo('ship')"><span class="ico">📦</span><span class="lbl">Ship</span></button>
@@ -317,15 +329,13 @@ body.sidebar-collapsed .lang-bar{margin-left:64px}
   <div class="side-bottom"><button class="side-help" onclick="go('support')" title="Support">💬</button></div>
 </div>
 
-<div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
+<div id="mobile-top"><div class="m-top-logo" onclick="go('dash')"><span class="m-67"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'">67</span></div><button class="m-hamburger" onclick="toggleMobileMenu()" aria-label="Menu"><span></span><span></span><span></span></button></div>
 <div id="mobile-backdrop" onclick="toggleMobileMenu()"></div>
 <div class="lang-bar"><div class="lang-inner"><button id="langEnBtn" class="lang-btn active" onclick="setLang('en')">English</button><button id="langEsBtn" class="lang-btn" onclick="setLang('es')">Español</button></div></div>
-<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><nav class="nav"><a href="#" onclick="go('ship');return false">Rates</a><a href="#" onclick="go('home');return false">Features</a><a href="#" onclick="go('api');return false">API Test</a></nav><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
+<header><div class="top"><a class="logo" onclick="go('home')"><span class="logo-mark"><img src="/images/67app.png?v=67" alt="67" onerror="this.style.display='none'"><span>67</span></span><span class="logo-word">ship<small>.com</small></span></a><div class="header-tagline"><h1 data-i18n="welcome_title">Ship Smart with <span class="orange">67ship</span></h1><p data-i18n="welcome_sub">Log in to get your best deal price. Member = 31% off retail.</p></div><span id="topBtns"><button class="btn2" onclick="go('login')" data-i18n="login_btn">Log In</button> <button class="btn-outline-blue" onclick="go('signup')" data-i18n="signup_btn">Create a FREE account</button></span></div></header>
 <main>
 <div id="page-home">
 <div class="auth-hero">
-<h1 data-i18n="welcome_title">Ship Smart with <span class="orange">67ship</span></h1>
-<p data-i18n="welcome_sub">Log in to get your best deal price. Member = 31% off retail.</p>
 <div class="auth-card">
 <label data-i18n="label_email">Email</label>
 <div class="auth-input-wrap"><span class="auth-icon">✉️</span><input id="homeEmail" placeholder="you@email.com" data-i18n-ph="ph_email"></div>
