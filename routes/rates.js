@@ -31,7 +31,22 @@ async function getUSPSRetail(incoming){
       _uspsToken = tj.access_token; _uspsTokenExp = now + ((Number(tj.expires_in||28800)-300)*1000);
     }
     let mailingDate = new Date().toISOString().slice(0,10);
-    let pr = await fetch('https://apis.usps.com/prices/v3/total-rates/search', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_uspsToken }, body: JSON.stringify({ originZIPCode: String(incoming.from_zip||''), destinationZIPCode: String(incoming.to_zip||''), weight: Number(incoming.weight_lbs||2), length: Number(incoming.length||10), width: Number(incoming.width||8), height: Number(incoming.height||6), mailClasses: ['USPS_GROUND_ADVANTAGE','PRIORITY_MAIL','PRIORITY_MAIL_EXPRESS'], priceType:'RETAIL', mailingDate: mailingDate, processingCategory:'MACHINABLE' }) });
+    let pr = await fetch('https://apis.usps.com/prices/v3/total-rates/search', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_uspsToken },
+      body: JSON.stringify({
+        originZIPCode: String(incoming.from_zip||''),
+        destinationZIPCode: String(incoming.to_zip||''),
+        weight: Number(incoming.weight_lbs||2),
+        length: Number(incoming.length||10),
+        width: Number(incoming.width||8),
+        height: Number(incoming.height||6),
+        mailClasses: ['USPS_GROUND_ADVANTAGE','PRIORITY_MAIL','PRIORITY_MAIL_EXPRESS'],
+        priceType:'RETAIL',
+        mailingDate: mailingDate,
+        processingCategory:'MACHINABLE'
+      })
+    });
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
     let list = [];
@@ -40,13 +55,15 @@ async function getUSPSRetail(incoming){
       let optClass = o.mailClass || o.productName || '';
       for(let rr of (o.rates || [])){
         let svc = rr.mailClass || optClass || '';
-        list.push({ carrier:'USPS', service: svc, retail: Number(rr.price||rr.totalPrice||0), hasRetail: Number(rr.price||rr.totalPrice||0)>0, productName: rr.productName||o.productName||'', description: rr.description||'', rawService: svc });
+        let retailVal = Number(rr.price||rr.totalPrice||0);
+        list.push({ carrier:'USPS', service: svc, retail: retailVal, hasRetail: retailVal>0, productName: rr.productName||o.productName||'', description: rr.description||'', rawService: svc });
       }
-      if(!o.rates && o.price){ list.push({ carrier:'USPS', service: optClass, retail: Number(o.price||0), hasRetail: Number(o.price||0)>0, productName: o.productName||'', description: o.description||'', rawService: optClass }); }
+      if(!o.rates && o.price){
+        let retailVal = Number(o.price||0);
+        list.push({ carrier:'USPS', service: optClass, retail: retailVal, hasRetail: retailVal>0, productName: o.productName||'', description: o.description||'', rawService: optClass });
+      }
     }
-    let sample = '';
-    try{ let first = details[0]; sample = JSON.stringify((first && first.ratedShipmentDetails && first.ratedShipmentDetails[0]) || first || {}).slice(0,2000); }catch(e){}
-    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500), sample_first_rated: sample };
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
   }catch(e){ return { list:[], error:e.message }; }
 }
 function findUSPSRetailFor(warpService, uspsList){
@@ -76,14 +93,10 @@ async function getFedExRetail(incoming){
     }
     let weight = Number(incoming.weight_lbs||2);
     let len = Number(incoming.length||10); let wid = Number(incoming.width||8); let hei = Number(incoming.height||6);
-    // v20.9.3 - v20.9.2 broke FedEx: DROPOFF + pickupDetail was rejected, so no retail at all. Revert to working USE_SCHEDULED_PICKUP.
-    // Try with tomorrow 10am shipTimestamp first (so Priority Overnight cutoff doesn't kill it), fallback to no timestamp if FedEx rejects it.
     let shipDate = new Date(); shipDate.setDate(shipDate.getDate()+1); shipDate.setHours(10,0,0,0); if(shipDate.getDay()===0) shipDate.setDate(shipDate.getDate()+1); if(shipDate.getDay()===6) shipDate.setDate(shipDate.getDate()+2);
     let pad2 = n => String(n).padStart(2,'0');
     let off = -shipDate.getTimezoneOffset(); let sign = off>=0?'+':'-'; let oh=pad2(Math.floor(Math.abs(off)/60)); let om=pad2(Math.abs(off)%60);
     let shipTs = shipDate.getFullYear()+'-'+pad2(shipDate.getMonth()+1)+'-'+pad2(shipDate.getDate())+'T'+pad2(shipDate.getHours())+':'+pad2(shipDate.getMinutes())+':00'+sign+oh+':'+om;
-    // FIX: If user picked a FedEx box (FedEx Large Box, etc.), tell FedEx the packaging + One Rate flag.
-    // Old code never sent packagingType, so FedEx always returned weight-based rates even for One Rate boxes.
     let fedexPkgMap = { fedex_env:'FEDEX_ENVELOPE', fedex_pak:'FEDEX_PAK', fedex_small:'FEDEX_SMALL_BOX', fedex_medium:'FEDEX_MEDIUM_BOX', fedex_large:'FEDEX_LARGE_BOX', fedex_xlarge:'FEDEX_EXTRA_LARGE_BOX', fedex_tube:'FEDEX_TUBE' };
     let fedexPkg = fedexPkgMap[String(incoming.package_type||'')] || '';
     let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST','ACCOUNT'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
@@ -91,7 +104,6 @@ async function getFedExRetail(incoming){
     let body = { requestedShipment:{ ...baseShip, shipTimestamp: shipTs } };
     if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
     let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
-    // Fallback: if FedEx rejects the shipTimestamp, retry without it - never return zero retail because of timestamp format
     if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; if(FEDEX_ACCOUNT_NUMBER) retryBody.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
     let pdata = {}; let rawTxt = '';
     try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
@@ -101,13 +113,8 @@ async function getFedExRetail(incoming){
     for(let rd of details){
       let svcType = rd.serviceType || '';
       let rated = rd.ratedShipmentDetails || [];
-      // v20.9.4 - old code picked first LIST detail even if its charge was $0, so retail became $0. Pick first LIST with price>0, else first ANY with price>0.
       let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; return Number(det.totalNetCharge||det.totalNetChargeWithDutiesAndTaxes||det.totalNetFedExCharge||det.totalCharge||det.netCharge||det.totalBaseCharge||0); };
       let pick = null;
-      // FIX: FedEx returns BOTH ACCOUNT and LIST details when you ask for LIST.
-      // Old code picked the first detail whose shipmentRateDetail.rateType contained LIST,
-      // even if the outer rateType was ACCOUNT - so it could pull the discounted account rate ($56.44) as 'retail'.
-      // Now: require BOTH outer and inner rateType to be LIST, and reject any ACCOUNT.
       let isListDetail = (r)=>{
         let outer = String(r.rateType||'').toUpperCase();
         let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
@@ -116,16 +123,13 @@ async function getFedExRetail(incoming){
         return combined.includes('LIST');
       };
       for(let r of rated){ if(isListDetail(r) && priceOf(r)>0){ pick = r; break; } }
-      // Fallback: if FedEx only returned one detail with no rateType labels, use it only if it is the ONLY detail
       if(!pick && rated.length===1 && priceOf(rated[0])>0){ pick = rated[0]; }
       if(!pick) for(let r of rated){ if(priceOf(r)>0){ pick = r; break; } }
       if(!pick) pick = rated[0] || null;
       if(!pick) continue;
       let det = pick.shipmentRateDetail || pick || {};
-      // FedEx nests the charge in different fields by service - search all of them
       let price = Number(det.totalNetCharge || det.totalNetChargeWithDutiesAndTaxes || det.totalNetFedExCharge || det.totalCharge || det.netCharge || 0);
       if(!price){
-        // recursive fallback: find any totalNet* key inside this rated detail
         let stack = [pick];
         let seen = new Set();
         while(stack.length && !price){
@@ -144,18 +148,12 @@ async function getFedExRetail(incoming){
       else if(rd.deliveryTimestamp) eta = 'Arrives ' + String(rd.deliveryTimestamp).slice(0,10);
       list.push({ carrier:'FedEx', service: names[svcType] || svcType, retail: price, hasRetail: price>0, rawService: svcType, eta: eta });
     }
-    let sample = '';
-    try{ let first = details[0]; sample = JSON.stringify((first && first.ratedShipmentDetails && first.ratedShipmentDetails[0]) || first || {}).slice(0,2000); }catch(e){}
-    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500), sample_first_rated: sample };
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500) };
   }catch(e){ return { list:[], error:e.message }; }
 }
 function findFedExRetailFor(warpService, fedexList){
   if(!fedexList || !fedexList.length) return 0;
   let ws = normStr(warpService);
-  // FIX: One Rate must use the ACTUAL service's LIST retail, not a fallback.
-  // Old code returned Express Saver / 2Day retail for EVERY One Rate box,
-  // so 2Day AM One Rate, Priority Overnight One Rate, etc. all showed the same $56.44.
-  // Now: parse the real service first, then fall back only if that service is missing.
   if(ws.includes('onerate')){
     let wantOne = '';
     if(ws.includes('2dayam')) wantOne='FEDEX_2_DAY_AM';
