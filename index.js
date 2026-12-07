@@ -1,99 +1,197 @@
-// index.js - 67ship.com - BUILD: PARCEL v20.9.4 SPLIT STEP 1 - FIXED PATHS - Thin server, routes/ + public/
-// Backend: routes/stripe.js + routes/rates.js
-// Frontend: public/index.html + public/style.css + public/i18n.js + public/app.js + public/stripe-checkout.js
-// Images: images/67app.png (at root, like your GitHub), ups.png, fedex.png, usps.png
-// DO NOT put API keys here - keys live ONLY in Render Environment
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const PORT = process.env.PORT || 3000;
-const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
-const { handleStripe } = require('./routes/stripe');
-const { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, getWARPQuote } = require('./routes/rates');
+// routes/rates.js - USPS + FedEx RETAIL direct only - NO EasyPost
+// Env needed: USPS_CLIENT_ID, USPS_CLIENT_SECRET, FEDEX_CLIENT_ID, FEDEX_CLIENT_SECRET, FEDEX_ACCOUNT_NUMBER, CARRIER_API_URL, CARRIER_API_KEY
+let _fedexToken=''; let _fedexTokenExp=0;
+let _uspsToken=''; let _uspsTokenExp=0;
+const USPS_CLIENT_ID = process.env.USPS_CLIENT_ID || '';
+const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
+const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
+const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
+const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
+const CARRIER_API_URL = process.env.CARRIER_API_URL || process.env.WARP_API_URL || process.env.WARP_URL || '';
+const CARRIER_API_KEY = process.env.CARRIER_API_KEY || process.env.WARP_API_KEY || process.env.WARP_KEY || '';
 
-function sendFile(res, filePath, type){
-  fs.readFile(filePath, (err, data)=>{
-    if(err){ res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, {'Content-Type': type});
-    res.end(data);
-  });
+function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function carrierFromText(s){
+  let l = String(s||'').toLowerCase();
+  if(l.includes('usps') || l.includes('us postal') || l.includes('united states postal')) return 'USPS';
+  if(l.includes('ups') || l.includes('united parcel')) return 'UPS';
+  if(l.includes('fedex') || l.includes('federal express')) return 'FedEx';
+  return 'Parcel';
 }
-const types = { '.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml', '.webp':'image/webp' };
-
-const server = http.createServer(async (req, res)=>{
+async function getUSPSRetail(incoming){
+  if(!USPS_CLIENT_ID || !USPS_CLIENT_SECRET) return { list:[], error:'no_usps_keys' };
   try{
-    let _u = new URL(req.url||'/', 'http://x');
-    if(await handleStripe(req, res, _u.pathname)) return;
-  }catch(e){}
-  // Images: /images/67app.png -> public/images/67app.png
-  if(req.url && req.url.startsWith('/images/')){
-    const safe = path.basename(req.url.split('/images/')[1].split('?')[0]);
-    return sendFile(res, path.join(__dirname, 'images', safe), types[path.extname(safe).toLowerCase()] || 'application/octet-stream');
-  }
-  // Public static: /styles.css, /app.js, /i18n.js, /stripe-checkout.js
-  if(req.url && (req.url.startsWith('/style.css') || req.url.startsWith('/styles.css') || req.url.startsWith('/app.js') || req.url.startsWith('/i18n.js') || req.url.startsWith('/stripe-checkout.js'))){
-    const name = req.url.split('?')[0].slice(1);
-    return sendFile(res, path.join(__dirname, 'public', name), types[path.extname(name)] || 'text/plain');
-  }
-  if(req.url === '/api/config'){
-    res.writeHead(200, {'Content-Type':'application/json'});
-    res.end(JSON.stringify({ googleApiKey: GOOGLE_API_KEY, hasGoogleKey: !!GOOGLE_API_KEY, build: 'PARCEL v20.9.4 SPLIT STEP 1 - FIXED PATHS' }));
-    return;
-  }
-  if(req.url && req.url.startsWith('/api/usps-test')){
-    let q={}; try{ let u=new URL(req.url,'http://x'); u.searchParams.forEach((v,k)=>q[k]=v); }catch(e){}
-    let incoming={ from_zip: q.from||'91401', to_zip: q.to||'76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
-    let usps = await getUSPSRetail(incoming);
-    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, usps, build:'PARCEL v20.9.4 SPLIT' })); return;
-  }
-  if(req.url && req.url.startsWith('/api/fedex-test')){
-    let q={}; try{ let u=new URL(req.url,'http://x'); u.searchParams.forEach((v,k)=>q[k]=v); }catch(e){}
-    let incoming={ from_zip: q.from||'91401', to_zip: q.to||'76049', weight_lbs: Number(q.weight||2), length: Number(q.length||10), width: Number(q.width||8), height: Number(q.height||6) };
-    let fedex = await getFedExRetail(incoming);
-    res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, fedex, build:'PARCEL v20.9.4 SPLIT' })); return;
-  }
-  if(req.url && req.url.startsWith('/api/rates') && req.method === 'POST'){
-    let body=''; req.on('data', c=>body+=c); req.on('end', async ()=>{
-      try{
-        const d = JSON.parse(body||'{}');
-        const incoming = { from_zip: String(d.from_zip||''), to_zip: String(d.to_zip||''), weight_lbs: Number(d.weight_lbs||2), length: Number(d.length||10), width: Number(d.width||8), height: Number(d.height||6), from_city: String(d.from_city||''), from_state: String(d.from_state||''), to_city: String(d.to_city||''), to_state: String(d.to_state||''), package_type: String(d.package_type||'custom') };
-        const [warpRes, uspsRes, fedexRes] = await Promise.all([ getWARPQuote(incoming), getUSPSRetail(incoming), getFedExRetail(incoming) ]);
-        const uspsList = uspsRes.list||[]; const fedexList = fedexRes.list||[];
-        let rates = [];
-        const warpOpts = warpRes.options||[];
-        if(warpOpts.length){
-          for(let o of warpOpts){
-            const svc = o.service || o.name || o.serviceName || '';
-            const carrierTxt = o.carrier || o.carrierName || '';
-            let carrier = 'Parcel';
-            let ll = String(carrierTxt+' '+svc).toLowerCase();
-            if(ll.includes('usps')||ll.includes('postal')) carrier='USPS';
-            else if(ll.includes('ups')) carrier='UPS';
-            else if(ll.includes('fedex')||ll.includes('federal')) carrier='FedEx';
-            let price = Number(o.price||o.total||o.cost||o.amount||0);
-            let retail = 0;
-            if(carrier==='USPS') retail = findUSPSRetailFor(svc, uspsList);
-            else if(carrier==='FedEx') retail = findFedExRetailFor(svc, fedexList);
-            // Fallback: if WARP has retail field, use it
-            if(!retail && o.retail) retail = Number(o.retail||0);
-            rates.push({ carrier, service: svc, price, retail, eta: o.eta||o.deliveryDays||o.transit||'' });
+    let now = Date.now();
+    if(!_uspsToken || now >= _uspsTokenExp){
+      let form = new URLSearchParams({ grant_type:'client_credentials', client_id: USPS_CLIENT_ID, client_secret: USPS_CLIENT_SECRET });
+      let tr = await fetch('https://apis.usps.com/oauth2/v3/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body: form.toString() });
+      let tj = {}; let rawT = '';
+      try{ rawT = await tr.text(); tj = JSON.parse(rawT); }catch(e){}
+      if(!tj.access_token) return { list:[], error:'usps_token_failed', status: tr.status, error_description: tj.error_description || tj.error || '', raw_token_response: String(rawT||'').slice(0,500) };
+      _uspsToken = tj.access_token; _uspsTokenExp = now + ((Number(tj.expires_in||28800)-300)*1000);
+    }
+    let mailingDate = new Date().toISOString().slice(0,10);
+    let pr = await fetch('https://apis.usps.com/prices/v3/total-rates/search', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_uspsToken }, body: JSON.stringify({ originZIPCode: String(incoming.from_zip||''), destinationZIPCode: String(incoming.to_zip||''), weight: Number(incoming.weight_lbs||2), length: Number(incoming.length||10), width: Number(incoming.width||8), height: Number(incoming.height||6), mailClasses: ['USPS_GROUND_ADVANTAGE','PRIORITY_MAIL','PRIORITY_MAIL_EXPRESS'], priceType:'RETAIL', mailingDate: mailingDate, processingCategory:'MACHINABLE' }) });
+    let pdata = {}; let rawTxt = '';
+    try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
+    let list = [];
+    let opts = pdata.rateOptions || pdata.rates || [];
+    for(let o of opts){
+      let optClass = o.mailClass || o.productName || '';
+      for(let rr of (o.rates || [])){
+        let svc = rr.mailClass || optClass || '';
+        list.push({ carrier:'USPS', service: svc, retail: Number(rr.price||rr.totalPrice||0), hasRetail: Number(rr.price||rr.totalPrice||0)>0, productName: rr.productName||o.productName||'', description: rr.description||'', rawService: svc });
+      }
+      if(!o.rates && o.price){ list.push({ carrier:'USPS', service: optClass, retail: Number(o.price||0), hasRetail: Number(o.price||0)>0, productName: o.productName||'', description: o.description||'', rawService: optClass }); }
+    }
+    let sample = '';
+    try{ let first = details[0]; sample = JSON.stringify((first && first.ratedShipmentDetails && first.ratedShipmentDetails[0]) || first || {}).slice(0,2000); }catch(e){}
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500), sample_first_rated: sample };
+  }catch(e){ return { list:[], error:e.message }; }
+}
+function findUSPSRetailFor(warpService, uspsList){
+  if(!uspsList || !uspsList.length) return 0;
+  let ws = normStr(warpService); let want = '';
+  if(ws.includes('groundadvantage')) want='USPS_GROUND_ADVANTAGE';
+  else if(ws.includes('priorityexpress') || ws.includes('express')) want='PRIORITY_MAIL_EXPRESS';
+  else if(ws.includes('priority')) want='PRIORITY_MAIL';
+  else if(ws.includes('ground')) want='USPS_GROUND_ADVANTAGE';
+  else if(ws.includes('parcelselect')) want='PARCEL_SELECT';
+  if(!want) return 0;
+  let m = uspsList.find(x=> normStr(x.service)===normStr(want));
+  return m ? m.retail : 0;
+}
+
+async function getFedExRetail(incoming){
+  if(!FEDEX_CLIENT_ID || !FEDEX_CLIENT_SECRET) return { list:[], error:'no_fedex_keys' };
+  try{
+    let now = Date.now();
+    if(!_fedexToken || now >= _fedexTokenExp){
+      let form = new URLSearchParams({ grant_type:'client_credentials', client_id: FEDEX_CLIENT_ID, client_secret: FEDEX_CLIENT_SECRET });
+      let tr = await fetch('https://apis.fedex.com/oauth/token', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body: form.toString() });
+      let tj = {}; let rawT = '';
+      try{ rawT = await tr.text(); tj = JSON.parse(rawT); }catch(e){}
+      if(!tj.access_token) return { list:[], error:'fedex_token_failed', status: tr.status, error_description: tj.error_description || tj.error || '', raw_token_response: String(rawT||'').slice(0,500) };
+      _fedexToken = tj.access_token; _fedexTokenExp = now + ((Number(tj.expires_in||3600)-300)*1000);
+    }
+    let weight = Number(incoming.weight_lbs||2);
+    let len = Number(incoming.length||10); let wid = Number(incoming.width||8); let hei = Number(incoming.height||6);
+    // v20.9.3 - v20.9.2 broke FedEx: DROPOFF + pickupDetail was rejected, so no retail at all. Revert to working USE_SCHEDULED_PICKUP.
+    // Try with tomorrow 10am shipTimestamp first (so Priority Overnight cutoff doesn't kill it), fallback to no timestamp if FedEx rejects it.
+    let shipDate = new Date(); shipDate.setDate(shipDate.getDate()+1); shipDate.setHours(10,0,0,0); if(shipDate.getDay()===0) shipDate.setDate(shipDate.getDate()+1); if(shipDate.getDay()===6) shipDate.setDate(shipDate.getDate()+2);
+    let pad2 = n => String(n).padStart(2,'0');
+    let off = -shipDate.getTimezoneOffset(); let sign = off>=0?'+':'-'; let oh=pad2(Math.floor(Math.abs(off)/60)); let om=pad2(Math.abs(off)%60);
+    let shipTs = shipDate.getFullYear()+'-'+pad2(shipDate.getMonth()+1)+'-'+pad2(shipDate.getDate())+'T'+pad2(shipDate.getHours())+':'+pad2(shipDate.getMinutes())+':00'+sign+oh+':'+om;
+    // FIX: If user picked a FedEx box (FedEx Large Box, etc.), tell FedEx the packaging + One Rate flag.
+    // Old code never sent packagingType, so FedEx always returned weight-based rates even for One Rate boxes.
+    let fedexPkgMap = { fedex_env:'FEDEX_ENVELOPE', fedex_pak:'FEDEX_PAK', fedex_small:'FEDEX_SMALL_BOX', fedex_medium:'FEDEX_MEDIUM_BOX', fedex_large:'FEDEX_LARGE_BOX', fedex_xlarge:'FEDEX_EXTRA_LARGE_BOX', fedex_tube:'FEDEX_TUBE' };
+    let fedexPkg = fedexPkgMap[String(incoming.package_type||'')] || '';
+    let baseShip = { shipper:{ address:{ postalCode:String(incoming.from_zip||''), countryCode:'US' } }, recipient:{ address:{ postalCode:String(incoming.to_zip||''), countryCode:'US' } }, pickupType:'USE_SCHEDULED_PICKUP', rateRequestType:['LIST','ACCOUNT'], requestedPackageLineItems:[{ weight:{ units:'LB', value: weight }, dimensions:{ length: len, width: wid, height: hei, units:'IN' } }] };
+    if(fedexPkg){ baseShip.packagingType = fedexPkg; baseShip.shipmentSpecialServices = { specialServiceTypes:['FEDEX_ONE_RATE'] }; }
+    let body = { requestedShipment:{ ...baseShip, shipTimestamp: shipTs } };
+    if(FEDEX_ACCOUNT_NUMBER) body.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) };
+    let pr = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(body) });
+    // Fallback: if FedEx rejects the shipTimestamp, retry without it - never return zero retail because of timestamp format
+    if(pr.status!==200){ let retryBody = { requestedShipment: baseShip }; if(FEDEX_ACCOUNT_NUMBER) retryBody.accountNumber = { value: String(FEDEX_ACCOUNT_NUMBER) }; let pr2 = await fetch('https://apis.fedex.com/rate/v1/rates/quotes', { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+_fedexToken, 'X-locale':'en_US' }, body: JSON.stringify(retryBody) }); if(pr2.status===200) pr = pr2; }
+    let pdata = {}; let rawTxt = '';
+    try{ rawTxt = await pr.text(); pdata = JSON.parse(rawTxt); }catch(e){}
+    let list = [];
+    let details = (pdata.output && pdata.output.rateReplyDetails) || pdata.rateReplyDetails || [];
+    let names = { FEDEX_GROUND:'FedEx Ground', FEDEX_HOME_DELIVERY:'FedEx Home Delivery', FEDEX_EXPRESS_SAVER:'FedEx Express Saver', FEDEX_2_DAY:'FedEx 2Day', FEDEX_2_DAY_AM:'FedEx 2Day A.M.', FEDEX_STANDARD_OVERNIGHT:'FedEx Standard Overnight', FEDEX_PRIORITY_OVERNIGHT:'FedEx Priority Overnight', FEDEX_FIRST_OVERNIGHT:'FedEx First Overnight', FEDEX_GROUND_ECONOMY:'FedEx Ground Economy', FEDEX_INTERNATIONAL_PRIORITY:'FedEx International Priority', FEDEX_INTERNATIONAL_ECONOMY:'FedEx International Economy' };
+    for(let rd of details){
+      let svcType = rd.serviceType || '';
+      let rated = rd.ratedShipmentDetails || [];
+      // v20.9.4 - old code picked first LIST detail even if its charge was $0, so retail became $0. Pick first LIST with price>0, else first ANY with price>0.
+      let priceOf = (r)=>{ let det=r.shipmentRateDetail||r||{}; return Number(det.totalNetCharge||det.totalNetChargeWithDutiesAndTaxes||det.totalNetFedExCharge||det.totalCharge||det.netCharge||det.totalBaseCharge||0); };
+      let pick = null;
+      // FIX: FedEx returns BOTH ACCOUNT and LIST details when you ask for LIST.
+      // Old code picked the first detail whose shipmentRateDetail.rateType contained LIST,
+      // even if the outer rateType was ACCOUNT - so it could pull the discounted account rate ($56.44) as 'retail'.
+      // Now: require BOTH outer and inner rateType to be LIST, and reject any ACCOUNT.
+      let isListDetail = (r)=>{
+        let outer = String(r.rateType||'').toUpperCase();
+        let inner = String((r.shipmentRateDetail && r.shipmentRateDetail.rateType)||'').toUpperCase();
+        let combined = outer + ' ' + inner;
+        if(combined.includes('ACCOUNT')) return false;
+        return combined.includes('LIST');
+      };
+      for(let r of rated){ if(isListDetail(r) && priceOf(r)>0){ pick = r; break; } }
+      // Fallback: if FedEx only returned one detail with no rateType labels, use it only if it is the ONLY detail
+      if(!pick && rated.length===1 && priceOf(rated[0])>0){ pick = rated[0]; }
+      if(!pick) for(let r of rated){ if(priceOf(r)>0){ pick = r; break; } }
+      if(!pick) pick = rated[0] || null;
+      if(!pick) continue;
+      let det = pick.shipmentRateDetail || pick || {};
+      // FedEx nests the charge in different fields by service - search all of them
+      let price = Number(det.totalNetCharge || det.totalNetChargeWithDutiesAndTaxes || det.totalNetFedExCharge || det.totalCharge || det.netCharge || 0);
+      if(!price){
+        // recursive fallback: find any totalNet* key inside this rated detail
+        let stack = [pick];
+        let seen = new Set();
+        while(stack.length && !price){
+          let cur = stack.pop();
+          if(!cur || typeof cur !== 'object' || seen.has(cur)) continue;
+          seen.add(cur);
+          for(let k of Object.keys(cur)){
+            let lk = k.toLowerCase();
+            if((lk.includes('totalnetcharge') || lk.includes('totalnetfedexcharge') || lk==='totalcharge' || lk==='netcharge' || lk.includes('totalbasecharge') || lk.includes('totalnetchargewith')) && Number(cur[k])>0){ price = Number(cur[k]); break; }
+            if(cur[k] && typeof cur[k]==='object') stack.push(cur[k]);
           }
-        } else {
-          // No WARP - use direct USPS + FedEx retail as rates, price = retail as cost fallback
-          for(let u of uspsList){ rates.push({ carrier:'USPS', service: u.service||u.rawService||'', price: Number(u.retail||0), retail: Number(u.retail||0), eta:'' }); }
-          for(let f of fedexList){ rates.push({ carrier:'FedEx', service: f.service||f.rawService||'', price: Number(f.retail||0), retail: Number(f.retail||0), eta:'' }); }
         }
-        res.writeHead(200, {'Content-Type':'application/json'});
-        res.end(JSON.stringify({ rates, fedex_status: fedexRes.status||'', fedex_retail_count: fedexList.length, usps_retail_count: uspsList.length, fedex_error: fedexRes.error||'', usps_error: uspsRes.error||'', warp_error: warpRes.error||'', warp_count: warpOpts.length, build:'PARCEL v20.9.4 SPLIT + /api/rates' }));
-      }catch(e){ res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({ error: String(e.message||e) })); }
-    });
-    return;
+      }
+      let eta = '';
+      if(rd.commitDetails && rd.commitDetails[0] && rd.commitDetails[0].commitTimestamp) eta = 'Arrives ' + String(rd.commitDetails[0].commitTimestamp).slice(0,10);
+      else if(rd.deliveryTimestamp) eta = 'Arrives ' + String(rd.deliveryTimestamp).slice(0,10);
+      list.push({ carrier:'FedEx', service: names[svcType] || svcType, retail: price, hasRetail: price>0, rawService: svcType, eta: eta });
+    }
+    let sample = '';
+    try{ let first = details[0]; sample = JSON.stringify((first && first.ratedShipmentDetails && first.ratedShipmentDetails[0]) || first || {}).slice(0,2000); }catch(e){}
+    return { list:list, count:list.length, status: pr.status, raw_keys: Object.keys(pdata||{}), raw_preview: String(rawTxt||'').slice(0,500), sample_first_rated: sample };
+  }catch(e){ return { list:[], error:e.message }; }
+}
+function findFedExRetailFor(warpService, fedexList){
+  if(!fedexList || !fedexList.length) return 0;
+  let ws = normStr(warpService);
+  // FIX: One Rate must use the ACTUAL service's LIST retail, not a fallback.
+  // Old code returned Express Saver / 2Day retail for EVERY One Rate box,
+  // so 2Day AM One Rate, Priority Overnight One Rate, etc. all showed the same $56.44.
+  // Now: parse the real service first, then fall back only if that service is missing.
+  if(ws.includes('onerate')){
+    let wantOne = '';
+    if(ws.includes('2dayam')) wantOne='FEDEX_2_DAY_AM';
+    else if(ws.includes('2day')) wantOne='FEDEX_2_DAY';
+    else if(ws.includes('expresssaver')) wantOne='FEDEX_EXPRESS_SAVER';
+    else if(ws.includes('priorityovernight')) wantOne='FEDEX_PRIORITY_OVERNIGHT';
+    else if(ws.includes('standardovernight')) wantOne='FEDEX_STANDARD_OVERNIGHT';
+    else if(ws.includes('firstovernight')) wantOne='FEDEX_FIRST_OVERNIGHT';
+    if(wantOne){ let m1 = fedexList.find(x=> x.rawService===wantOne); if(m1 && m1.retail>0) return m1.retail; }
+    let m2 = fedexList.find(x=> x.rawService==='FEDEX_EXPRESS_SAVER' || x.rawService==='FEDEX_2_DAY'); if(m2 && m2.retail>0) return m2.retail; return 0;
   }
-  // Home page
-  if(req.url === '/' || req.url.startsWith('/?')){
-    return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
-  }
-  // Fallback: serve public/index.html for SPA routes
-  return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
-});
-server.listen(PORT, ()=> console.log('67ship SPLIT STEP 1 listening on '+PORT));
+  let want = '';
+  if(ws.includes('homedelivery')) want='FEDEX_HOME_DELIVERY';
+  else if(ws.includes('expresssaver')) want='FEDEX_EXPRESS_SAVER';
+  else if(ws.includes('2dayam')) want='FEDEX_2_DAY_AM';
+  else if(ws.includes('2day')) want='FEDEX_2_DAY';
+  else if(ws.includes('standardovernight')) want='FEDEX_STANDARD_OVERNIGHT';
+  else if(ws.includes('priorityovernight')) want='FEDEX_PRIORITY_OVERNIGHT';
+  else if(ws.includes('firstovernight')) want='FEDEX_FIRST_OVERNIGHT';
+  else if(ws.includes('groundeconomy') || ws.includes('economy')) want='FEDEX_GROUND_ECONOMY';
+  else if(ws.includes('ground')) want='FEDEX_GROUND';
+  else if(ws.includes('internationalpriority')) want='FEDEX_INTERNATIONAL_PRIORITY';
+  else if(ws.includes('internationaleconomy')) want='FEDEX_INTERNATIONAL_ECONOMY';
+  if(!want) return 0;
+  let m = fedexList.find(x=> x.rawService===want);
+  return m ? m.retail : 0;
+}
+async function getWARPQuote(incoming){
+  if(!CARRIER_API_URL || !CARRIER_API_KEY) return { options:[], error:'no_warp_keys' };
+  let warpBody = JSON.stringify({ shipmentType:'PARCEL', pickupDate: new Date().toISOString().slice(0,10), pickupInfo:{ zipcode:String(incoming.from_zip||''), city:String(incoming.from_city||''), state:String(incoming.from_state||'') }, deliveryInfo:{ zipcode:String(incoming.to_zip||''), city:String(incoming.to_city||''), state:String(incoming.to_state||'') }, items:[{ name:'Box A', length:Number(incoming.length||10), width:Number(incoming.width||8), height:Number(incoming.height||6), sizeUnit:'IN', totalWeight:Number(incoming.weight_lbs||2), weightUnit:'lbs', quantity:1 }] });
+  try{
+    let r = await fetch(CARRIER_API_URL, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json', 'apikey': CARRIER_API_KEY }, body: warpBody });
+    let txt = await r.text(); let parsed={}; try{ parsed=JSON.parse(txt); }catch(e){}
+    let options = parsed.options || parsed.quotes || [];
+    return { status:r.status, url_host: CARRIER_API_URL.split('/')[2]||'', options: options, raw_preview: String(txt||'').slice(0,2000), sent: JSON.parse(warpBody) };
+  }catch(e){ return { options:[], error:e.message }; }
+}
+
+module.exports = { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, normStr, carrierFromText };
