@@ -6,7 +6,6 @@ const USPS_CLIENT_ID = process.env.USPS_CLIENT_ID || '';
 const USPS_CLIENT_SECRET = process.env.USPS_CLIENT_SECRET || '';
 const FEDEX_CLIENT_ID = process.env.FEDEX_CLIENT_ID || '';
 const FEDEX_CLIENT_SECRET = process.env.FEDEX_CLIENT_SECRET || '';
-const FEDEX_ACCOUNT_NUMBER = process.env.FEDEX_ACCOUNT_NUMBER || '';
 
 function normStr(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function carrierFromText(s){
