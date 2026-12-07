@@ -9,7 +9,7 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
 const { handleStripe } = require('./routes/stripe');
-const { getUSPSRetail, getFedExRetail } = require('./routes/rates');
+const { getUSPSRetail, getFedExRetail, findUSPSRetailFor, findFedExRetailFor, getWARPQuote } = require('./routes/rates');
 
 function sendFile(res, filePath, type){
   fs.readFile(filePath, (err, data)=>{
@@ -52,8 +52,43 @@ const server = http.createServer(async (req, res)=>{
     let fedex = await getFedExRetail(incoming);
     res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ incoming, fedex, build:'PARCEL v20.9.4 SPLIT' })); return;
   }
-  // NOTE: /api/rates (WARP + retail merge) still lives in the old single-file build.
-  // Step 1 keeps it in index.js in the next split - for now, if you need /api/rates, keep the old index.js live until Step 1b.
+  if(req.url && req.url.startsWith('/api/rates') && req.method === 'POST'){
+    let body=''; req.on('data', c=>body+=c); req.on('end', async ()=>{
+      try{
+        const d = JSON.parse(body||'{}');
+        const incoming = { from_zip: String(d.from_zip||''), to_zip: String(d.to_zip||''), weight_lbs: Number(d.weight_lbs||2), length: Number(d.length||10), width: Number(d.width||8), height: Number(d.height||6), from_city: String(d.from_city||''), from_state: String(d.from_state||''), to_city: String(d.to_city||''), to_state: String(d.to_state||''), package_type: String(d.package_type||'custom') };
+        const [warpRes, uspsRes, fedexRes] = await Promise.all([ getWARPQuote(incoming), getUSPSRetail(incoming), getFedExRetail(incoming) ]);
+        const uspsList = uspsRes.list||[]; const fedexList = fedexRes.list||[];
+        let rates = [];
+        const warpOpts = warpRes.options||[];
+        if(warpOpts.length){
+          for(let o of warpOpts){
+            const svc = o.service || o.name || o.serviceName || '';
+            const carrierTxt = o.carrier || o.carrierName || '';
+            let carrier = 'Parcel';
+            let ll = String(carrierTxt+' '+svc).toLowerCase();
+            if(ll.includes('usps')||ll.includes('postal')) carrier='USPS';
+            else if(ll.includes('ups')) carrier='UPS';
+            else if(ll.includes('fedex')||ll.includes('federal')) carrier='FedEx';
+            let price = Number(o.price||o.total||o.cost||o.amount||0);
+            let retail = 0;
+            if(carrier==='USPS') retail = findUSPSRetailFor(svc, uspsList);
+            else if(carrier==='FedEx') retail = findFedExRetailFor(svc, fedexList);
+            // Fallback: if WARP has retail field, use it
+            if(!retail && o.retail) retail = Number(o.retail||0);
+            rates.push({ carrier, service: svc, price, retail, eta: o.eta||o.deliveryDays||o.transit||'' });
+          }
+        } else {
+          // No WARP - use direct USPS + FedEx retail as rates, price = retail as cost fallback
+          for(let u of uspsList){ rates.push({ carrier:'USPS', service: u.service||u.rawService||'', price: Number(u.retail||0), retail: Number(u.retail||0), eta:'' }); }
+          for(let f of fedexList){ rates.push({ carrier:'FedEx', service: f.service||f.rawService||'', price: Number(f.retail||0), retail: Number(f.retail||0), eta:'' }); }
+        }
+        res.writeHead(200, {'Content-Type':'application/json'});
+        res.end(JSON.stringify({ rates, fedex_status: fedexRes.status||'', fedex_retail_count: fedexList.length, usps_retail_count: uspsList.length, fedex_error: fedexRes.error||'', usps_error: uspsRes.error||'', warp_error: warpRes.error||'', warp_count: warpOpts.length, build:'PARCEL v20.9.4 SPLIT + /api/rates' }));
+      }catch(e){ res.writeHead(500, {'Content-Type':'application/json'}); res.end(JSON.stringify({ error: String(e.message||e) })); }
+    });
+    return;
+  }
   // Home page
   if(req.url === '/' || req.url.startsWith('/?')){
     return sendFile(res, path.join(__dirname, 'public', 'index.html'), 'text/html');
