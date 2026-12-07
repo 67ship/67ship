@@ -20,6 +20,34 @@ function sendFile(res, filePath, type){
 }
 const types = { '.html':'text/html', '.css':'text/css', '.js':'application/javascript', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.svg':'image/svg+xml', '.webp':'image/webp' };
 
+
+function extractWarpPrice(o){
+  if(o==null) return 0;
+  if(typeof o==='number') return o;
+  // Direct keys WARP might use - check all, not just price/total/cost
+  const keys = ['price','total','totalPrice','total_price','total_amount','totalAmount','cost','amount','rate','charge','totalCharge','total_charge','net','netCharge','quote','total_cost','totalCost','shipping_cost','shippingCost','grandTotal','grand_total'];
+  for(let k of keys){
+    let v = o[k];
+    if(v==null) continue;
+    if(typeof v==='number' && v>0) return v;
+    if(typeof v==='string'){ let n = Number(String(v).replace(/[^0-9.]/g,'')); if(n>0) return n; }
+    if(typeof v==='object'){
+      for(let kk of ['amount','total','value','price','charge','cost']){
+        let vv = v[kk];
+        if(typeof vv==='number' && vv>0) return vv;
+        if(typeof vv==='string'){ let n = Number(String(vv).replace(/[^0-9.]/g,'')); if(n>0) return n; }
+      }
+    }
+  }
+  // Nested containers WARP sometimes uses
+  for(let nest of ['pricing','quote','rateDetail','shipmentRateDetail','rate_detail','priceDetail','price_detail']){
+    let nobj = o[nest];
+    if(nobj && typeof nobj==='object'){ let r = extractWarpPrice(nobj); if(r>0) return r; }
+  }
+  // Carrier/service may be under different names - handled by caller, price stays 0 if truly missing
+  return 0;
+}
+
 const server = http.createServer(async (req, res)=>{
   try{
     let _u = new URL(req.url||'/', 'http://x');
@@ -66,9 +94,9 @@ const server = http.createServer(async (req, res)=>{
         let [warp, usps, fedex] = await Promise.all([ getWARPQuote(incoming), getUSPSRetail(incoming), getFedExRetail(incoming) ]);
         let uspsList = usps.list || []; let fedexList = fedex.list || [];
         let rates = (warp.options||[]).map(o=>{
-          let carrier = o.carrier || o.carrierName || 'Parcel';
-          let service = o.service || o.serviceName || o.name || 'Parcel';
-          let price = Number(o.price || o.total || o.totalPrice || o.cost || 0);
+          let carrier = o.carrier || o.carrierName || o.carrier_name || o.carrierCode || 'Parcel';
+          let service = o.service || o.serviceName || o.service_name || o.serviceCode || o.name || o.title || 'Parcel';
+          let price = extractWarpPrice(o);
           let eta = o.eta || o.deliveryDate || o.estimatedDelivery || '';
           let retail = 0;
           let cl = String(carrier).toLowerCase();
