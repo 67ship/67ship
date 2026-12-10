@@ -5,7 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>67ship.com - Cheap shipping, without the hassle.</title>
 <link rel="stylesheet" href="/styles.css">
-<!-- index.HTML.js - PHONE ONLY - HEADER FIX - PASTE AFTER styles.css LINK -->
+<!-- index.HTML.js - PHONE ONLY - FIX 2 - KEEP 67 SHIP SAME SIZE -->
+<style>
+/* PHONE ONLY - MOVE LOGO LEFT - HIDE .COM - DO NOT CHANGE SIZE */
+@media (max-width: 700px) {
+  header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+  header .top {
+    justify-content: space-between !important;
+  }
+  header .logo {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+  header .logo-word small {
+    display: none !important;
+  }
+}
+</style>
 <style>
 /* PHONE ONLY - TOP HEADER - MATCH BORDERS BELOW */
 @media (max-width: 700px) {
